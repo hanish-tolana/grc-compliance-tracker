@@ -1,15 +1,18 @@
 // Spreadsheet (CSV) exports: requirement status per framework, an ISO 27001 Statement of Applicability,
-// the control library and the risk register. Pure functions, so they are tested without a browser.
+// the control library, the risk register and where you stand with each framework. Pure functions, so they are tested without a browser.
 import {
   CONTROL_STATUS_LABEL,
   FREQUENCY_LABEL,
   IMPACT_LABEL,
   LIKELIHOOD_LABEL,
+  POSTURE_LABEL,
   RISK_LEVEL_LABEL,
   STATUS_LABEL,
   TREATMENT_LABEL,
   controlsByRequirement,
   currentScore,
+  frameworkStats,
+  getPosture,
   nextReview,
   reqKey,
   riskLevel,
@@ -159,4 +162,16 @@ export function slug(s) {
       .replace(/^-+|-+$/g, '')
       .slice(0, 40) || 'export'
   );
+}
+
+/** Where the organization stands with each framework turned on: have it or working toward it, dates and progress. */
+export function postureRows(state, frameworks, byReq = controlsByRequirement(state)) {
+  const rows = [['Framework', 'Status', 'Certified or attested', 'Expires', 'Certification body or auditor', 'Target date', 'Done', 'Requirements', 'Scope']];
+  for (const f of frameworks) {
+    if (!state.frameworks.includes(f.id)) continue;
+    const p = getPosture(state, f.id);
+    const s = frameworkStats(f, state, byReq);
+    rows.push([f.name, POSTURE_LABEL[p.status], p.certified, p.expires, p.body, p.target, `${Math.round(s.readiness * 100)}%`, `${s.done} of ${s.applicable}`, p.scope]);
+  }
+  return rows;
 }

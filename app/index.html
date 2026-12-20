@@ -7,10 +7,10 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Trustboard: a private compliance tracker for SOC 2, ISO 27001, NIST CSF, GDPR and HIPAA</title>
+    <title>Trustboard: one private board for every compliance framework</title>
     <meta
       name="description"
-      content="Track SOC 2, ISO 27001, NIST CSF 2.0, GDPR and HIPAA in one place. Map each control once and see it count across every framework, keep a risk register and export audit-ready spreadsheets. Free, offline, nothing uploaded."
+      content="More than 40 compliance frameworks, laws and marks in one private board: SOC 2, ISO 27001, PCI DSS, NIST CSF 2.0, GDPR, HIPAA, TPN, bizSAFE and more. Pick what you have and what you are working toward, map each control once, keep a risk register and export audit-ready spreadsheets. Free, offline, nothing uploaded."
     />
     <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)" />
@@ -89,15 +89,19 @@
             <p class="eyebrow"><span class="dot live"></span> Private · Offline · Free</p>
             <h1 class="intro-title" id="overview-h">Compliance, <span class="shine-text">without the spreadsheet maze.</span></h1>
             <p class="intro-lead muted">
-              Track SOC 2, ISO 27001, NIST CSF, GDPR and HIPAA in one place. Do each control once and watch it count in every framework.
+              SOC 2, ISO 27001, PCI DSS, GDPR, HIPAA, TPN, bizSAFE and more than 40 other frameworks, laws and marks in one place. Pick what
+              you have and what you are working toward, do each control once, and watch it count everywhere.
             </p>
           </header>
 
           <form class="glass pad onboard" id="onboard-form" novalidate>
             <fieldset class="onboard-step">
               <legend class="headline"><span class="step-num">1</span> Which frameworks do you work with?</legend>
-              <p class="muted small">Pick any number. You can change this later, and add a framework of your own.</p>
-              <div class="fw-tiles" id="fw-tiles"></div>
+              <p class="muted small">
+                Pick any number, then say whether you already have each one or are working toward it. You can change this later, and add a
+                framework of your own.
+              </p>
+              <div class="picker" id="fw-tiles"></div>
             </fieldset>
 
             <fieldset class="onboard-step">
@@ -138,6 +142,7 @@
             <p class="muted small" id="dash-date"></p>
           </header>
 
+          <div class="posture-strip" id="posture-strip"></div>
           <div class="ring-row" id="ring-row"></div>
 
           <div class="dash-grid">
@@ -172,7 +177,7 @@
         <section class="section" id="features" aria-labelledby="features-h">
           <div class="section-head">
             <p class="eyebrow">Why Trustboard</p>
-            <h2 class="title" id="features-h">One board for every audit.</h2>
+            <h2 class="title" id="features-h">Every compliance, one board.</h2>
           </div>
           <div class="grid-auto">
             <article class="glass feature" data-tilt="4" data-reveal="0">
@@ -181,16 +186,21 @@
               <p>Link a control, like multi-factor sign-in, to requirements in several frameworks and see one piece of work move them all.</p>
             </article>
             <article class="glass feature" data-tilt="4" data-reveal="1">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5" /><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5" /></svg></div>
+              <h3>What you have, what you want</h3>
+              <p>Mark each framework as certified, attested or assessed, with its expiry date, or set a target date. Renewals show up before they bite.</p>
+            </article>
+            <article class="glass feature" data-tilt="4" data-reveal="2">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17" /></svg></div>
               <h3>A risk map you can drag</h3>
               <p>Place each risk by likelihood and impact, see it before and after your controls, and drag it when things change.</p>
             </article>
-            <article class="glass feature" data-tilt="4" data-reveal="2">
+            <article class="glass feature" data-tilt="4" data-reveal="3">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9L14 3.5z" /><path d="M14 3.5V9h5.5M8.5 13.5l2 2 4-4" /></svg></div>
               <h3>Audit-ready exports</h3>
               <p>Spreadsheets of every requirement, an ISO 27001 Statement of Applicability, your controls and risk register, or a printable summary.</p>
             </article>
-            <article class="glass feature" data-tilt="4" data-reveal="3">
+            <article class="glass feature" data-tilt="4" data-reveal="4">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg></div>
               <h3>Your data stays yours</h3>
               <p>No account, no server, no tracking. Everything lives on this device and in backup files you control.</p>
@@ -224,11 +234,21 @@
               </p>
             </details>
             <details class="glass">
-              <summary>Why are SOC 2 and ISO 27001 described in your own words?</summary>
+              <summary>Why are most frameworks described in your own words?</summary>
               <p>
-                Their official wording is copyrighted by the AICPA and ISO, so Trustboard lists every criterion and control by its official
-                number with a plain description of our own. Keep the official documents next to it. NIST CSF 2.0 is public domain, so its
-                official text is included in full; GDPR and HIPAA are summarized in plain language with their legal references.
+                The official wording of standards such as ISO 27001, SOC 2, PCI DSS and the MPA best practices is copyrighted by their
+                publishers, so Trustboard lists every clause, criterion and control by its official number with a plain description of its
+                own. Keep the official documents next to it. US federal publications such as NIST CSF 2.0 and SP 800-171 are public domain,
+                so their text is included; laws such as the GDPR, the DPDP Act and the PDPA are summarized in plain language with their
+                legal references.
+              </p>
+            </details>
+            <details class="glass">
+              <summary>Is there a framework for a particular studio, streaming service or customer?</summary>
+              <p>
+                Big customers usually ask vendors for an industry assessment rather than a standard of their own: media companies ask for a
+                TPN assessment against the MPA best practices, payment brands ask for PCI DSS, and most enterprises ask for SOC 2 or ISO
+                27001. Turn on the ones your customers name, and add a framework of your own for any extra questionnaire they send.
               </p>
             </details>
             <details class="glass">
@@ -696,7 +716,7 @@
     </dialog>
 
     <!-- ============================================================ manage frameworks -->
-    <dialog class="sheet" id="fw-sheet" aria-labelledby="fws-title">
+    <dialog class="sheet wide-sheet" id="fw-sheet" aria-labelledby="fws-title">
       <div class="sheet-head">
         <h2 class="headline" id="fws-title">Frameworks</h2>
         <button type="button" class="btn icon sm" data-close aria-label="Close">
@@ -704,8 +724,11 @@
         </button>
       </div>
       <div class="sheet-body">
-        <p class="muted small">Turning a framework off hides it. Its statuses and notes are kept for when you turn it back on.</p>
-        <ul class="fw-manage" id="fw-manage"></ul>
+        <p class="muted small">
+          Turn on what you have and what you are working toward. Turning a framework off hides it; its statuses and notes are kept for when
+          you turn it back on.
+        </p>
+        <div class="picker" id="fw-manage"></div>
 
         <details class="add-fw" id="add-fw">
           <summary class="btn glassy">Add your own framework</summary>
@@ -733,6 +756,58 @@
       <div class="sheet-foot">
         <button type="button" class="btn primary" data-close>Done</button>
       </div>
+    </dialog>
+
+    <!-- ============================================================ where you stand with a framework -->
+    <dialog class="sheet" id="posture-sheet" aria-labelledby="po-title">
+      <form id="posture-form" novalidate>
+        <div class="sheet-head">
+          <div class="sheet-title">
+            <p class="eyebrow">Where you stand</p>
+            <h2 class="headline" id="po-title"></h2>
+          </div>
+          <button type="button" class="btn icon sm" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <div class="segmented liquid" id="po-status" role="radiogroup" aria-label="Status">
+            <button type="button" role="radio" data-value="want" aria-selected="true">Working toward it</button>
+            <button type="button" role="radio" data-value="have">We have it</button>
+          </div>
+          <div class="po-have stack-fields" hidden>
+            <div class="po-grid">
+              <label class="field">
+                <span>Certified, attested or assessed on</span>
+                <input class="input" id="po-certified" type="date" />
+              </label>
+              <label class="field">
+                <span>Expires or renews on</span>
+                <input class="input" id="po-expires" type="date" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Certification body, auditor or assessor</span>
+              <input class="input" id="po-body" type="text" maxlength="120" autocomplete="organization" placeholder="Who issued it" />
+            </label>
+          </div>
+          <div class="po-want stack-fields">
+            <label class="field">
+              <span>Target date</span>
+              <input class="input" id="po-target" type="date" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Scope or notes</span>
+            <textarea id="po-scope" rows="3" maxlength="500" placeholder="What it covers: which entity, sites, systems or report type"></textarea>
+          </label>
+          <p class="small muted" id="po-hint"></p>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn" type="button" data-close>Cancel</button>
+          <button class="btn primary" type="submit">Save</button>
+        </div>
+      </form>
     </dialog>
 
     <!-- ============================================================ confirm -->

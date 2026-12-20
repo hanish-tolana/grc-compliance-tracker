@@ -36,6 +36,11 @@ export function demoState(frameworks, today, now = Date.now()) {
   const raw = emptyState();
   raw.org.name = 'Sample Co.';
   raw.frameworks = enabled.map((f) => f.id);
+  // Where the company stands: ISO 27001 certified with the renewal coming up, SOC 2 report in progress.
+  raw.posture = {
+    iso27001: { status: 'have', certified: addDays(today, -320), expires: addDays(today, 45), body: 'Example Certification Ltd.', scope: 'Cloud platform and customer support operations' },
+    soc2: { status: 'want', target: addDays(today, 100), scope: 'Type 2 report covering security and availability' },
+  };
 
   // Controls: most in place, a few planned, two needing attention, review dates spread out (some overdue).
   raw.controls = starterControls(enabled, now).map((c, i) => {

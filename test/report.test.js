@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { csvCell, controlRows, frameworkRows, riskRows, slug, soaRows, toCsv } from '../app/report.js';
-import { emptyState, normalizeControl, normalizeRisk, setAssessment } from '../app/model.js';
+import { csvCell, controlRows, frameworkRows, postureRows, riskRows, slug, soaRows, toCsv } from '../app/report.js';
+import { emptyState, normalizeControl, normalizeRisk, setAssessment, setPosture } from '../app/model.js';
 import iso from '../app/catalog/iso27001.js';
 import soc2 from '../app/catalog/soc2.js';
 
@@ -66,4 +66,16 @@ test('slug makes safe file names', () => {
   assert.equal(slug('NIST CSF 2.0'), 'nist-csf-2-0');
   assert.equal(slug('Société / Ünïcode'), 'societe-unicode');
   assert.equal(slug('***'), 'export');
+});
+
+test('where-we-stand export lists each framework turned on with its posture and progress', () => {
+  const s = emptyState();
+  s.frameworks = ['soc2'];
+  setPosture(s, 'soc2', { status: 'have', certified: '2026-05-01', expires: '2027-04-30', body: 'Audit Co', scope: 'Type 2' });
+  setAssessment(s, 'soc2:CC6.1', { status: 'implemented' });
+  const rows = postureRows(s, [iso, soc2]);
+  assert.equal(rows.length, 2, 'only frameworks turned on are listed');
+  assert.deepEqual(rows[1].slice(0, 6), [soc2.name, 'We have it', '2026-05-01', '2027-04-30', 'Audit Co', '']);
+  assert.equal(rows[1][7], '1 of 61');
+  assert.equal(rows[1][8], 'Type 2');
 });

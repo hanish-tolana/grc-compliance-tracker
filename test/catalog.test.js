@@ -5,21 +5,51 @@ import soc2 from '../app/catalog/soc2.js';
 import iso27001 from '../app/catalog/iso27001.js';
 import gdpr from '../app/catalog/gdpr.js';
 import hipaa from '../app/catalog/hipaa.js';
+import { BUILT_IN, BUILT_IN_IDS, BUNDLES, CATEGORIES, META, metaFor } from '../app/catalog/index.js';
 
-const catalogs = [nist, soc2, iso27001, gdpr, hipaa];
+// Every bundled catalog is checked the same way; the five original ones also have checks of their own below.
+const catalogs = BUILT_IN;
 const WORDINGS = ['official', 'paraphrased', 'summary'];
 const HIPAA_KINDS = ['standard', 'required', 'addressable'];
+const FORBIDDEN = /\b(?:tolan|hondaartificial)\b|C:\\Users|AppData|claude|anthropic/i;
 
 const nonEmpty = (value, label) => {
   assert.equal(typeof value, 'string', `${label} should be a string`);
   assert.ok(value.trim().length > 0, `${label} should not be empty`);
 };
 
-test('catalog ids are the expected stable ids', () => {
-  assert.deepEqual(
-    catalogs.map((c) => c.id),
-    ['nist-csf-2', 'soc2', 'iso27001', 'gdpr', 'hipaa'],
-  );
+test('the original five catalogs keep their stable ids and come first', () => {
+  assert.deepEqual(BUILT_IN_IDS.slice(0, 5), ['nist-csf-2', 'soc2', 'iso27001', 'gdpr', 'hipaa']);
+  assert.deepEqual([nist, soc2, iso27001, gdpr, hipaa].map((c) => c.id), BUILT_IN_IDS.slice(0, 5));
+  assert.equal(new Set(BUILT_IN_IDS).size, BUILT_IN_IDS.length, 'duplicate framework id');
+  assert.ok(BUILT_IN.length >= 40, `only ${BUILT_IN.length} frameworks bundled`);
+});
+
+test('every bundled framework has picker metadata and a lowercase id', () => {
+  const catIds = new Set(CATEGORIES.map((c) => c.id));
+  for (const f of BUILT_IN) {
+    assert.match(f.id, /^[a-z0-9-]+$/, `${f.id} is not a safe id`);
+    const m = META[f.id];
+    assert.ok(m, `${f.id} has no META entry`);
+    assert.ok(catIds.has(m.category), `${f.id} has unknown category ${m.category}`);
+    assert.equal(typeof m.region, 'string');
+    assert.equal(typeof m.certifiable, 'boolean');
+    assert.ok(m.blurb.length > 20 && m.blurb.length <= 120, `${f.id} blurb length ${m.blurb.length}`);
+    assert.equal(metaFor(f), m);
+  }
+  assert.deepEqual(metaFor({ id: 'custom-x' }).category, 'custom');
+  for (const b of BUNDLES) {
+    assert.ok(b.frameworks.length >= 2, `${b.id} bundle is too small`);
+    for (const id of b.frameworks) assert.ok(BUILT_IN_IDS.includes(id), `${b.id} bundle names unknown ${id}`);
+  }
+  for (const c of CATEGORIES) assert.ok(BUILT_IN.some((f) => META[f.id].category === c.id), `category ${c.id} is empty`);
+});
+
+test('no catalog text contains anything private or any tool name', () => {
+  for (const f of BUILT_IN) {
+    const blob = JSON.stringify(f);
+    assert.ok(!FORBIDDEN.test(blob), `${f.id} contains forbidden text`);
+  }
 });
 
 for (const cat of catalogs) {
@@ -60,7 +90,8 @@ for (const cat of catalogs) {
       assert.ok(r.title.length <= 60, `${where} title is ${r.title.length} characters (max 60)`);
       assert.equal(r.title, r.title.trim(), `${where} title has stray whitespace`);
       assert.equal(r.text, r.text.trim(), `${where} text has stray whitespace`);
-      if (cat.id !== 'hipaa') assert.equal(r.kind, undefined, `${where} should not have a kind`);
+      if (r.kind !== undefined) assert.ok(typeof r.kind === 'string' && r.kind.length <= 24, `${where} has a bad kind`);
+      assert.ok(r.text.length >= 20, `${where} text is too short`);
     }
   });
 

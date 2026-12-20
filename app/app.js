@@ -1,12 +1,14 @@
 import { capsule, countUp, haptic, initFx, initSegmented, reducedMotion, viewTransition } from './fx.js';
-import { BLURB, BUILT_IN, BUILT_IN_IDS, allFrameworks, frameworkById } from './catalog/index.js';
+import { BUILT_IN, BUILT_IN_IDS, BUNDLES, CATEGORIES, allFrameworks, frameworkById, metaFor } from './catalog/index.js';
 import { STARTER_CONTROLS, starterControls } from './catalog/starter-controls.js';
 import { demoState } from './demo.js';
 import {
+  CERT_SOON_DAYS,
   CONTROL_STATUS_LABEL,
   FREQUENCY_LABEL,
   IMPACT_LABEL,
   LIKELIHOOD_LABEL,
+  POSTURE_LABEL,
   RISK_CATEGORIES,
   RISK_LEVEL_LABEL,
   SOON_DAYS,
@@ -22,6 +24,7 @@ import {
   exportState,
   frameworkStats,
   getAssessment,
+  getPosture,
   groupStats,
   matchesRequirement,
   nextReview,
@@ -31,16 +34,18 @@ import {
   normalizeRisk,
   normalizeState,
   parseRequirementLines,
+  postureSummary,
   removeControl,
   reqKey,
   riskLevel,
   riskScore,
   setAssessment,
+  setPosture,
   splitKey,
   todayLocal,
   toggleMapping,
 } from './model.js';
-import { controlRows, frameworkRows, riskRows, slug, soaRows, toCsv } from './report.js';
+import { controlRows, frameworkRows, postureRows, riskRows, slug, soaRows, toCsv } from './report.js';
 import { STORAGE_KEY, createStore } from './store.js';
 
 initFx();
@@ -99,6 +104,9 @@ const ICONS = {
   table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
   trash: '<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.2A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.8L18 7M9 7V4.5h6V7"/>',
   external: '<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  cert: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
 };
 
 function icon(name, stroke = 2) {
@@ -298,7 +306,7 @@ function render() {
   $('#unreadable-banner').hidden = !state.unreadable;
   document.title =
     ui.view === 'overview' || !isStarted
-      ? 'Trustboard: a private compliance tracker for SOC 2, ISO 27001, NIST CSF, GDPR and HIPAA'
+      ? 'Trustboard: one private board for every compliance framework'
       : `${ui.view[0].toUpperCase()}${ui.view.slice(1)} · Trustboard`;
   renderOwners();
 
@@ -319,13 +327,6 @@ function renderOwners() {
 
 /* ------------------------------------------------------------------ overview */
 
-const WORDING = {
-  official: 'Official text',
-  paraphrased: 'In our own words',
-  summary: 'Plain summary',
-  custom: 'Your own',
-};
-
 function renderOverview() {
   const isStarted = started();
   $('#onboard').hidden = isStarted;
@@ -337,7 +338,8 @@ function renderOverview() {
   $('#dash-date').textContent = fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   const byReq = controlsByRequirement(state);
-  const rings = enabledFrameworks().map((f, i) => ringCard(f, frameworkStats(f, state, byReq), i));
+  renderPostureStrip(t);
+  const rings = enabledFrameworks().map((f, i) => ringCard(f, frameworkStats(f, state, byReq), i, t));
   $('#ring-row').replaceChildren(...rings);
 
   renderAttention();
@@ -362,12 +364,44 @@ function renderAttention() {
   more.textContent = ui.attAll ? 'Show fewer' : `Show all ${items.length}`;
 }
 
-function ringCard(f, s, i) {
+function renderPostureStrip(t) {
+  const sum = postureSummary(state, enabledFrameworks(), t);
+  const stat = (n, label, cls, title) =>
+    el(
+      'a',
+      { class: `glass posture-stat ${cls}`, href: '#frameworks', title },
+      el('span', { class: 'posture-num', text: String(n) }),
+      el('span', { class: 'small muted', text: label }),
+    );
+  const overdue = sum.renewals.filter((r) => r.days < 0).length;
+  $('#posture-strip').replaceChildren(
+    stat(sum.have, sum.have === 1 ? 'framework you have' : 'frameworks you have', 'have', 'Certified, attested, assessed or compliant'),
+    stat(sum.want, 'working toward', 'want', 'Not there yet'),
+    stat(
+      sum.renewals.length,
+      overdue ? `renewal${sum.renewals.length === 1 ? '' : 's'} due, ${overdue} overdue` : `renewal${sum.renewals.length === 1 ? '' : 's'} in ${CERT_SOON_DAYS} days`,
+      overdue ? 'danger' : sum.renewals.length ? 'warn' : 'quiet',
+      sum.renewals.map((r) => `${r.framework.short}: ${fmtDate(r.date)}`).join(', ') || 'No certificate or report expires soon',
+    ),
+  );
+}
+
+function postureTag(f, p, t) {
+  if (p.status === 'have') {
+    const soon = p.expires && daysBetween(t, p.expires) <= CERT_SOON_DAYS;
+    const late = p.expires && daysBetween(t, p.expires) < 0;
+    return el('span', { class: `fw-badge have${late ? ' late' : soon ? ' soon' : ''}`, title: p.expires ? `${late ? 'Expired' : 'Renews'} ${fmtDate(p.expires)}` : 'We have it' }, icon('cert'), late ? 'Expired' : soon ? 'Renew soon' : 'Have it');
+  }
+  return el('span', { class: 'fw-badge want', title: p.target ? `Target ${fmtDate(p.target)}` : 'Working toward it' }, icon('target'), p.target ? fmtDate(p.target, { month: 'short', year: 'numeric' }) : 'Working on it');
+}
+
+function ringCard(f, s, i, t) {
   const C = 2 * Math.PI * 42;
   const bar = el('span');
   const card = el(
     'a',
     { class: 'glass ring-card', href: `#frameworks/${encodeURIComponent(f.id)}`, 'data-reveal': '', style: `--reveal-delay:${i * 60}ms` },
+    postureTag(f, getPosture(state, f.id), t),
     el('span', { class: 'ring', 'aria-hidden': 'true' }),
     el(
       'span',
@@ -399,13 +433,15 @@ function ringCard(f, s, i) {
   return card;
 }
 
-const KIND_ICON = { requirement: 'calendar', review: 'clock', evidence: 'file', 'risk-review': 'warn', unmitigated: 'warn' };
+const KIND_ICON = { requirement: 'calendar', review: 'clock', evidence: 'file', 'risk-review': 'warn', unmitigated: 'warn', certificate: 'cert', target: 'target' };
 
 function attentionText(item) {
   if (item.kind === 'evidence') return dueText(item.days, { past: 'Expired', zero: 'Expires today', future: 'Expires in' }).replace(/^Expired (.+)$/, 'Expired $1 ago');
   if (item.kind === 'review') return dueText(item.days, { past: 'Review overdue by', zero: 'Review due today', future: 'Review due in' });
   if (item.kind === 'risk-review') return dueText(item.days, { past: 'Risk review overdue by', zero: 'Risk review due today', future: 'Risk review in' });
   if (item.kind === 'unmitigated') return item.detail;
+  if (item.kind === 'certificate') return dueText(item.days, { past: 'Expired', zero: 'Expires today', future: 'Expires in' }).replace(/^Expired (.+)$/, 'Expired $1 ago');
+  if (item.kind === 'target') return dueText(item.days, { past: 'Target passed', zero: 'Target is today', future: 'Target in' }).replace(/^Target passed (.+)$/, 'Target passed $1 ago');
   return dueText(item.days);
 }
 
@@ -426,7 +462,10 @@ function attentionItem(item) {
 }
 
 function openRef(ref) {
-  if (ref.type === 'req') openReq(ref.key);
+  if (ref.type === 'framework') {
+    location.hash = `#frameworks/${encodeURIComponent(ref.id)}`;
+    setTimeout(() => openPosture(ref.id), 60);
+  } else if (ref.type === 'req') openReq(ref.key);
   else if (ref.type === 'control') openControl(ref.id);
   else if (ref.type === 'risk') openRisk(ref.id);
 }
@@ -488,32 +527,208 @@ function renderMiniHeat() {
 
 /* ------------------------------------------------------------------ onboarding */
 
-function renderOnboard() {
-  const tiles = $('#fw-tiles');
-  if (tiles.childElementCount) return;
-  tiles.replaceChildren(
-    ...BUILT_IN.map((f) =>
-      el(
-        'label',
-        { class: 'fw-tile glass' },
-        el('input', { type: 'checkbox', value: f.id, name: 'fw' }),
-        el('span', { class: 'fw-check', 'aria-hidden': 'true' }, icon('check', 3)),
-        el('span', { class: 'fw-tile-name', text: f.short }),
-        el('span', { class: 'small muted fw-tile-blurb', text: BLURB[f.id] || f.name }),
-        el(
-          'span',
-          { class: 'fw-tile-meta' },
-          el('span', { class: 'chip', text: plural(f.requirements.length, 'requirement') }),
-          el('span', { class: `chip wording-${f.wording}`, text: WORDING[f.wording] }),
-        ),
-      ),
-    ),
+/* ------------------------------------------------------------------ framework picker */
+
+const REGION_ORDER = ['Global', 'US', 'EU', 'UK', 'Singapore', 'India', 'Australia', 'Canada', 'Brazil', 'China'];
+
+function pickerRegions(frameworks) {
+  const regions = new Set();
+  for (const f of frameworks) {
+    const r = metaFor(f).region;
+    if (r) regions.add(r);
+  }
+  const rank = (r) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : 99);
+  return [...regions].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+function pickerMatches(f, m, query, region) {
+  if (region && m.region !== region && m.region !== 'Global') return false;
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [f.id, f.short, f.name, f.publisher, m.blurb, m.region, m.category].filter(Boolean).join(' ').toLowerCase();
+  return q.split(/\s+/).every((w) => hay.includes(w));
+}
+
+/**
+ * The pick-and-choose list of frameworks, grouped by category, with search, a region filter and quick picks.
+ * Used on first run and in the Manage frameworks sheet. `opts`:
+ *   frameworks        every framework to offer
+ *   selected(id)      whether it is turned on; posture(id) → 'have' | 'want'
+ *   onToggle(id, on), onPosture(id, status), onBundle(ids), onDelete(f) for custom frameworks
+ *   stats(f)          progress to show on a selected tile (optional)
+ * The search box and filters stay as they are between renders; only the tiles are rebuilt.
+ */
+function renderPicker(host, opts) {
+  let st = host._picker;
+  if (!st) {
+    st = host._picker = { query: '', region: '' };
+    const input = el('input', { type: 'search', placeholder: 'Search frameworks, laws and marks', autocomplete: 'off', 'aria-label': 'Search frameworks' });
+    input.addEventListener('input', () => {
+      st.query = input.value;
+      st.renderList();
+    });
+    st.regions = el('div', { class: 'picker-regions', role: 'group', 'aria-label': 'Region' });
+    st.bundles = el('div', { class: 'picker-bundles' });
+    st.summary = el('p', { class: 'small muted picker-summary', 'aria-live': 'polite' });
+    st.list = el('div', { class: 'picker-list' });
+    host.replaceChildren(el('div', { class: 'picker-bar' }, el('label', { class: 'search' }, icon('search'), input), st.regions), st.bundles, st.summary, st.list);
+    st.renderList = () => pickerList(st);
+  }
+  st.opts = opts;
+
+  // region chips
+  const regions = ['', ...pickerRegions(opts.frameworks)];
+  st.regions.replaceChildren(
+    ...regions.map((r) => {
+      const b = el('button', { type: 'button', class: `chip region-chip${st.region === r ? ' on' : ''}`, 'aria-pressed': String(st.region === r), text: r || 'All regions' });
+      b.addEventListener('click', () => {
+        st.region = r;
+        renderPicker(host, st.opts);
+      });
+      return b;
+    }),
   );
+
+  // quick picks
+  const have = new Set(opts.frameworks.map((f) => f.id));
+  const bundles = BUNDLES.filter((b) => b.frameworks.filter((id) => have.has(id)).length >= 2);
+  st.bundles.replaceChildren(
+    bundles.length ? el('span', { class: 'small muted', text: 'Quick picks:' }) : null,
+    ...bundles.map((b) => {
+      const ids = b.frameworks.filter((id) => have.has(id));
+      const all = ids.every((id) => opts.selected(id));
+      const btn = el('button', { type: 'button', class: `chip bundle-chip${all ? ' on' : ''}`, title: `${b.description} Turns on ${ids.map((id) => opts.frameworks.find((f) => f.id === id).short).join(', ')}.`, text: b.name });
+      btn.addEventListener('click', () => opts.onBundle(ids));
+      return btn;
+    }),
+  );
+
+  st.renderList();
+}
+
+function pickerList(st) {
+  const { opts } = st;
+  const active = document.activeElement;
+  const focusId = active && st.list.contains(active) ? active.closest('.fw-tile')?.dataset.id : null;
+  const focusWhat = focusId ? active.dataset.posture || 'input' : null;
+
+  const sections = [];
+  let selected = 0;
+  let haveCount = 0;
+  let shown = 0;
+  const cats = [...CATEGORIES, { id: 'custom', name: 'Your own', description: 'Frameworks and questionnaires you added.' }];
+  for (const cat of cats) {
+    const all = opts.frameworks.filter((f) => metaFor(f).category === cat.id);
+    if (!all.length) continue;
+    const picked = all.filter((f) => opts.selected(f.id));
+    selected += picked.length;
+    haveCount += picked.filter((f) => opts.posture(f.id) === 'have').length;
+    const visible = all.filter((f) => pickerMatches(f, metaFor(f), st.query, st.region));
+    if (!visible.length) continue;
+    shown += visible.length;
+    sections.push(
+      el(
+        'section',
+        { class: 'picker-cat', 'aria-label': cat.name },
+        el(
+          'header',
+          { class: 'picker-cat-head' },
+          el('div', {}, el('h3', { class: 'picker-cat-name', text: cat.name }), el('p', { class: 'small muted', text: cat.description })),
+          el('span', { class: 'chip', text: picked.length ? `${picked.length} of ${all.length} on` : `${all.length}` }),
+        ),
+        el('div', { class: 'fw-tiles' }, visible.map((f) => pickerTile(f, st))),
+      ),
+    );
+  }
+  st.list.replaceChildren(
+    ...(sections.length ? sections : [el('p', { class: 'glass pad empty-note', text: 'No frameworks match. Try another word, or add your own below.' })]),
+  );
+  st.summary.textContent = selected
+    ? `${plural(selected, 'framework')} turned on: ${haveCount} you have, ${selected - haveCount} working toward${shown < opts.frameworks.length ? ` · showing ${shown} of ${opts.frameworks.length}` : ''}`
+    : `Nothing turned on yet. ${opts.frameworks.length} to choose from; pick as many as you like.`;
+
+  if (focusId) {
+    const tile = st.list.querySelector(`.fw-tile[data-id="${CSS.escape(focusId)}"]`);
+    const target = focusWhat === 'input' ? tile?.querySelector('input') : tile?.querySelector(`[data-posture="${focusWhat}"]`);
+    (target || tile?.querySelector('input'))?.focus({ preventScroll: true });
+  }
+}
+
+function pickerTile(f, st) {
+  const { opts } = st;
+  const m = metaFor(f);
+  const on = opts.selected(f.id);
+  const posture = opts.posture(f.id);
+  const input = el('input', { type: 'checkbox', value: f.id, name: 'fw', checked: on });
+  input.addEventListener('change', () => opts.onToggle(f.id, input.checked));
+  const postureBtn = (v, label) => {
+    const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(posture === v), class: posture === v ? 'on' : null, dataset: { posture: v }, text: label });
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (posture !== v) opts.onPosture(f.id, v);
+    });
+    return b;
+  };
+  const s = on && opts.stats ? opts.stats(f) : null;
+  const chips = [
+    el('span', { class: 'chip', text: plural(f.requirements.length, 'requirement') }),
+    m.region ? el('span', { class: 'chip', text: m.region }) : null,
+    m.certifiable ? el('span', { class: 'chip cert-chip', title: 'A third party can certify, attest or assess it' }, icon('cert'), 'Certifiable') : null,
+    s && s.done ? el('span', { class: 'chip ok', text: `${pct(s.readiness)} done` }) : null,
+  ];
+  return el(
+    'label',
+    { class: `fw-tile glass${on ? ' on' : ''}`, dataset: { id: f.id } },
+    input,
+    el('span', { class: 'fw-check', 'aria-hidden': 'true' }, icon('check', 3)),
+    el('span', { class: 'fw-tile-name', text: f.short }),
+    el('span', { class: 'small muted fw-tile-full', text: f.name !== f.short ? f.name : '' }),
+    el('span', { class: 'small muted fw-tile-blurb', text: m.blurb }),
+    el('span', { class: 'fw-tile-meta' }, chips),
+    on
+      ? el('span', { class: 'fw-posture', role: 'radiogroup', 'aria-label': `${f.short}: where you stand` }, postureBtn('want', 'Working on it'), postureBtn('have', 'We have it'))
+      : null,
+    f.custom && opts.onDelete
+      ? el('button', { type: 'button', class: 'btn icon sm plain fw-tile-delete', 'aria-label': `Delete ${f.name}`, onclick: (e) => (e.preventDefault(), opts.onDelete(f)) }, icon('trash'))
+      : null,
+  );
+}
+
+/* ------------------------------------------------------------------ onboarding */
+
+/** First-run choices: framework id → 'want' | 'have'. */
+const obSel = new Map();
+
+function renderOnboard() {
+  const host = $('#fw-tiles');
+  renderPicker(host, {
+    frameworks: BUILT_IN,
+    selected: (id) => obSel.has(id),
+    posture: (id) => obSel.get(id) || 'want',
+    onToggle: (id, on) => {
+      if (on) obSel.set(id, obSel.get(id) || 'want');
+      else obSel.delete(id);
+      haptic(6);
+      renderPicker(host, host._picker.opts);
+    },
+    onPosture: (id, v) => {
+      obSel.set(id, v);
+      haptic(6);
+      renderPicker(host, host._picker.opts);
+    },
+    onBundle: (ids) => {
+      let added = 0;
+      for (const id of ids) if (!obSel.has(id)) (obSel.set(id, 'want'), (added += 1));
+      haptic(10);
+      renderPicker(host, host._picker.opts);
+      capsule.show(added ? `Turned on ${plural(added, 'framework')}` : 'Already turned on', { tone: 'ok', duration: 1600 });
+    },
+  });
 }
 
 $('#onboard-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const chosen = [...document.querySelectorAll('#fw-tiles input:checked')].map((i) => i.value);
+  const chosen = BUILT_IN.map((f) => f.id).filter((id) => obSel.has(id));
   const err = $('#ob-error');
   if (!chosen.length) {
     err.textContent = 'Pick at least one framework to start.';
@@ -526,11 +741,13 @@ $('#onboard-form').addEventListener('submit', (e) => {
   const org = $('#ob-org').value.trim().slice(0, 120);
   commit((s) => {
     s.frameworks = chosen;
+    for (const id of chosen) if (obSel.get(id) === 'have') setPosture(s, id, { status: 'have' });
     s.org.name = org;
     s.meta = {};
     if (withStarters) addStarters(s);
     addLog(s, `Started tracking ${chosen.map((id) => frameworkById(s, id).short).join(', ')}`);
   });
+  obSel.clear();
   haptic(12);
   capsule.show(withStarters ? 'Your board is ready, with 28 starter controls' : 'Your board is ready', { tone: 'ok' });
   location.hash = '#overview';
@@ -604,6 +821,24 @@ function renderFrameworks() {
   renderReqList(f, byReq);
 }
 
+function postureLine(f) {
+  const p = getPosture(state, f.id);
+  const t = today();
+  const parts = [];
+  if (p.status === 'have') {
+    if (p.body) parts.push(p.body);
+    if (p.certified) parts.push(`since ${fmtDate(p.certified)}`);
+    if (p.expires) parts.push(`${daysBetween(t, p.expires) < 0 ? 'expired' : 'renews'} ${fmtDate(p.expires)}`);
+  } else if (p.target) parts.push(`target ${fmtDate(p.target)}`);
+  return el(
+    'p',
+    { class: 'fw-posture-line' },
+    postureTag(f, p, t),
+    el('span', { class: 'small muted', text: parts.join(' · ') }),
+    el('button', { type: 'button', class: 'btn sm plain', onclick: () => openPosture(f.id) }, p.status === 'have' || p.target || p.scope ? 'Edit' : 'Set where you stand'),
+  );
+}
+
 function renderFwHero(f, s) {
   const seg = (cls, n, label) => (n ? el('span', { class: `seg ${cls}`, style: `flex-grow:${n}`, title: `${label}: ${n}` }) : null);
   const legend = (cls, n, label) => el('span', { class: 'legend-item' }, el('span', { class: `swatch ${cls}` }), `${label} `, el('b', { text: String(n) }));
@@ -624,6 +859,7 @@ function renderFwHero(f, s) {
         {},
         el('h2', { class: 'headline', text: f.name }),
         el('p', { class: 'small muted' }, [f.publisher, f.version].filter(Boolean).join(' · ')),
+        postureLine(f),
         el(
           'p',
           { class: 'small muted' },
@@ -1685,32 +1921,81 @@ $('#manage-fw').addEventListener('click', openManage);
 
 function renderManage() {
   const byReq = controlsByRequirement(state);
-  $('#fw-manage').replaceChildren(
-    ...allFrameworks(state).map((f) => {
-      const on = state.frameworks.includes(f.id);
-      const s = frameworkStats(f, state, byReq);
-      const input = el('input', { type: 'checkbox', role: 'switch', checked: on });
-      input.addEventListener('change', () => toggleFramework(f.id, input.checked));
-      return el(
-        'li',
-        { class: 'fw-manage-item' },
-        el(
-          'label',
-          { class: 'switch' },
-          input,
-          el('span', { class: 'switch-ui' }),
-          el(
-            'span',
-            { class: 'switch-text' },
-            f.name,
-            el('span', { class: 'small muted block', text: `${plural(f.requirements.length, 'requirement')} · ${WORDING[f.wording]}${s.done ? ` · ${s.done} done` : ''}` }),
-          ),
-        ),
-        f.custom ? el('button', { type: 'button', class: 'btn icon sm plain', 'aria-label': `Delete ${f.name}`, onclick: () => deleteCustom(f) }, icon('trash')) : null,
+  renderPicker($('#fw-manage'), {
+    frameworks: allFrameworks(state),
+    selected: (id) => state.frameworks.includes(id),
+    posture: (id) => getPosture(state, id).status,
+    stats: (f) => frameworkStats(f, state, byReq),
+    onToggle: toggleFramework,
+    onPosture: (id, v) => {
+      const f = frameworkById(state, id);
+      commit((s) => setPosture(s, id, { status: v }), { log: `${f.short}: ${POSTURE_LABEL[v]}`, toast: `${f.short}: ${POSTURE_LABEL[v]}`, tone: v === 'have' ? 'ok' : 'info' });
+      renderManage();
+    },
+    onBundle: (ids) => {
+      const missing = ids.filter((id) => !state.frameworks.includes(id));
+      if (!missing.length) return capsule.show('Already turned on', { tone: 'info', duration: 1600 });
+      commit(
+        (s) => {
+          s.frameworks = [...new Set([...s.frameworks, ...missing])];
+          const order = allFrameworks(s).map((x) => x.id);
+          s.frameworks.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        },
+        { log: `Turned on ${missing.map((id) => frameworkById(state, id).short).join(', ')}`, toast: `Turned on ${plural(missing.length, 'framework')}` },
       );
-    }),
-  );
+      renderManage();
+    },
+    onDelete: deleteCustom,
+  });
 }
+
+/* ------------------------------------------------------------------ where you stand with a framework */
+
+const postureSheet = $('#posture-sheet');
+let postureFw = null;
+const postureSeg = initSegmented($('#po-status'), (v) => postureFields(v));
+
+function postureFields(v) {
+  postureSheet.querySelector('.po-have').hidden = v !== 'have';
+  postureSheet.querySelector('.po-want').hidden = v !== 'want';
+  $('#po-hint').textContent =
+    v === 'have'
+      ? `Add the expiry date and the renewal shows up under Needs attention ${CERT_SOON_DAYS} days before.`
+      : 'Working toward it: certification, attestation, assessment or simply being compliant is still ahead. A target date shows up under Needs attention as it gets close.';
+}
+
+function openPosture(id) {
+  const f = frameworkById(state, id);
+  if (!f) return;
+  postureFw = id;
+  const p = getPosture(state, id);
+  $('#po-title').textContent = f.name;
+  postureSeg.select(p.status);
+  postureFields(p.status);
+  $('#po-certified').value = p.certified;
+  $('#po-expires').value = p.expires;
+  $('#po-body').value = p.body;
+  $('#po-target').value = p.target;
+  $('#po-scope').value = p.scope;
+  showSheet(postureSheet);
+}
+
+$('#posture-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = frameworkById(state, postureFw);
+  if (!f) return postureSheet.close();
+  const status = $('#po-status [aria-selected="true"]')?.dataset.value || 'want';
+  const patch = {
+    status,
+    certified: $('#po-certified').value,
+    expires: $('#po-expires').value,
+    body: $('#po-body').value,
+    target: $('#po-target').value,
+    scope: $('#po-scope').value,
+  };
+  commit((s) => setPosture(s, f.id, patch), { log: `${f.short}: ${POSTURE_LABEL[status]}`, toast: `${f.short}: ${POSTURE_LABEL[status]}`, tone: status === 'have' ? 'ok' : 'info' });
+  postureSheet.close();
+});
 
 function toggleFramework(id, on) {
   const f = frameworkById(state, id);
@@ -1808,6 +2093,9 @@ function renderReports() {
     }
   }
   buttons.push(
+    repButton('Where we stand', `${plural(enabledFrameworks().length, 'framework')}: have or working toward, dates, progress`, () =>
+      download(`trustboard-where-we-stand-${t}.csv`, toCsv(postureRows(state, allFrameworks(state), byReq)), 'text/csv;charset=utf-8'),
+    ),
     repButton('Control library', plural(state.controls.length, 'control'), () =>
       download(`trustboard-controls-${t}.csv`, toCsv(controlRows(state, allFrameworks(state), t)), 'text/csv;charset=utf-8'),
     ),

@@ -8,6 +8,7 @@ import {
   daysBetween,
   emptyState,
   frameworkStats,
+  getPosture,
   isValidDate,
   matchesRequirement,
   nextReview,
@@ -15,8 +16,10 @@ import {
   normalizeRisk,
   normalizeState,
   parseRequirementLines,
+  postureSummary,
   removeControl,
   reqKey,
+  setPosture,
   riskLevel,
   setAssessment,
   splitKey,
@@ -203,4 +206,41 @@ test('normalizeState drops bad entries, reports them and never enables unknown f
   assert.equal(state.log.length, 1);
   assert.equal(errors.length, 2); // the unrecognized key and the nameless control
   assert.deepEqual(normalizeState([], []).errors, ['This is not Trustboard data.']);
+});
+
+test('posture: have or working toward, cleaned, dropped when blank, and summarized', () => {
+  const s = emptyState();
+  s.frameworks = ['demo'];
+  assert.deepEqual(getPosture(s, 'demo'), { status: 'want', certified: '', expires: '', body: '', target: '', scope: '' });
+  setPosture(s, 'demo', { status: 'have', certified: '2026-01-10', expires: '2027-01-09', body: '  Some Body  ', scope: 'x' });
+  assert.equal(s.posture.demo.status, 'have');
+  assert.equal(s.posture.demo.body, 'Some Body');
+  setPosture(s, 'demo', { status: 'nonsense', expires: 'not a date' });
+  assert.equal(s.posture.demo.status, 'want');
+  assert.equal(s.posture.demo.expires, '');
+  setPosture(s, 'demo', { certified: '', body: '', scope: '', target: '' });
+  assert.equal(s.posture.demo, undefined, 'a default posture is not stored');
+
+  setPosture(s, 'demo', { status: 'have', expires: '2027-01-15' });
+  const sum = postureSummary(s, [fw], '2026-12-20');
+  assert.equal(sum.have, 1);
+  assert.equal(sum.want, 0);
+  assert.deepEqual(sum.renewals.map((r) => [r.framework.id, r.days]), [['demo', 26]]);
+  const items = attention(s, [fw], '2026-12-20');
+  assert.deepEqual(items.map((i) => [i.kind, i.days, i.ref.type]), [['certificate', 26, 'framework']]);
+
+  setPosture(s, 'demo', { status: 'want', expires: '', target: '2026-12-25' });
+  assert.deepEqual(attention(s, [fw], '2026-12-20').map((i) => [i.kind, i.days]), [['target', 5]]);
+  assert.equal(postureSummary(s, [fw], '2026-12-20').targets.length, 1);
+  s.frameworks = [];
+  assert.equal(attention(s, [fw], '2026-12-20').length, 0, 'frameworks turned off are ignored');
+});
+
+test('normalizeState keeps posture only for known frameworks', () => {
+  const { state } = normalizeState(
+    { frameworks: ['soc2'], posture: { soc2: { status: 'have', expires: '2027-03-01' }, ghost: { status: 'have' }, iso27001: { status: 'want' } } },
+    ['soc2', 'iso27001'],
+  );
+  assert.deepEqual(Object.keys(state.posture), ['soc2']);
+  assert.equal(state.posture.soc2.expires, '2027-03-01');
 });

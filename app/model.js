@@ -44,6 +44,16 @@ export const IMPACT_LABEL = ['', 'Minor', 'Moderate', 'Significant', 'Major', 'S
 /** How far ahead "coming up" looks, in days. */
 export const SOON_DAYS = 30;
 
+/**
+ * Where the organization stands with a framework as a whole: working toward it, or already there
+ * (certified, attested, assessed or simply compliant). Kept separate from the requirement statuses,
+ * which say how much of the work is done.
+ */
+export const POSTURES = ['want', 'have'];
+export const POSTURE_LABEL = { want: 'Working toward it', have: 'We have it' };
+/** How far ahead a certificate or attestation expiry is flagged, in days. */
+export const CERT_SOON_DAYS = 90;
+
 export const LIMITS = {
   customFrameworks: 20,
   customRequirements: 1000,
@@ -326,7 +336,25 @@ export function parseRequirementLines(input) {
 }
 
 export function emptyState() {
-  return { version: DATA_VERSION, org: { name: '' }, frameworks: [], custom: [], reqs: {}, controls: [], risks: [], log: [], meta: {} };
+  return { version: DATA_VERSION, org: { name: '' }, frameworks: [], custom: [], posture: {}, reqs: {}, controls: [], risks: [], log: [], meta: {} };
+}
+
+/** Cleans one framework's posture record. Returns null when there is nothing worth keeping. */
+export function normalizePosture(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = {
+    status: oneOf(raw.status, POSTURES, 'want'),
+    certified: date(raw.certified), // date of the certificate, report or assessment
+    expires: date(raw.expires), // when it has to be renewed
+    body: str(raw.body, 120), // certification body, auditor or assessor
+    target: date(raw.target), // when you want to be there (for "working toward it")
+    scope: text(raw.scope, 500), // what the certificate or program covers
+  };
+  return p;
+}
+
+export function isBlankPosture(p) {
+  return !p || (p.status === 'want' && !p.certified && !p.expires && !p.body && !p.target && !p.scope);
 }
 
 /**
@@ -351,6 +379,14 @@ export function normalizeState(raw, builtInIds = [], now = Date.now()) {
   const known = new Set([...builtInIds, ...state.custom.map((c) => c.id)]);
   for (const id of Array.isArray(raw.frameworks) ? raw.frameworks : []) {
     if (typeof id === 'string' && known.has(id) && !state.frameworks.includes(id)) state.frameworks.push(id);
+  }
+
+  if (raw.posture && typeof raw.posture === 'object' && !Array.isArray(raw.posture)) {
+    for (const [id, value] of Object.entries(raw.posture)) {
+      if (!known.has(id)) continue;
+      const p = normalizePosture(value);
+      if (p && !isBlankPosture(p)) state.posture[id] = p;
+    }
   }
 
   if (raw.reqs && typeof raw.reqs === 'object' && !Array.isArray(raw.reqs)) {
@@ -406,6 +442,44 @@ export function normalizeState(raw, builtInIds = [], now = Date.now()) {
 export function addLog(state, line, now = Date.now()) {
   state.log.unshift({ at: now, text: String(line).slice(0, 200) });
   if (state.log.length > LIMITS.log) state.log.length = LIMITS.log;
+}
+
+export function getPosture(state, frameworkId) {
+  return state.posture?.[frameworkId] || { status: 'want', certified: '', expires: '', body: '', target: '', scope: '' };
+}
+
+/** Merges a change into a framework's posture, dropping the record again when it is back to the default. */
+export function setPosture(state, frameworkId, patch) {
+  if (!state.posture) state.posture = {};
+  const next = normalizePosture({ ...getPosture(state, frameworkId), ...patch });
+  if (isBlankPosture(next)) delete state.posture[frameworkId];
+  else state.posture[frameworkId] = next;
+  return next;
+}
+
+/**
+ * The whole-board picture: how many frameworks you have, how many you are working toward, and the
+ * certificates coming up for renewal (soonest first).
+ */
+export function postureSummary(state, frameworks, today, soon = CERT_SOON_DAYS) {
+  const out = { have: 0, want: 0, renewals: [], targets: [] };
+  for (const f of frameworks) {
+    if (!state.frameworks.includes(f.id)) continue;
+    const p = getPosture(state, f.id);
+    if (p.status === 'have') {
+      out.have += 1;
+      if (p.expires) {
+        const days = daysBetween(today, p.expires);
+        if (days <= soon) out.renewals.push({ framework: f, days, date: p.expires });
+      }
+    } else {
+      out.want += 1;
+      if (p.target) out.targets.push({ framework: f, days: daysBetween(today, p.target), date: p.target });
+    }
+  }
+  out.renewals.sort((a, b) => a.days - b.days);
+  out.targets.sort((a, b) => a.days - b.days);
+  return out;
 }
 
 export function getAssessment(state, key) {
@@ -575,6 +649,21 @@ export function attention(state, frameworks, today, soon = SOON_DAYS) {
       }
     }
     evidenceCheck(c.evidence, label, { type: 'control', id: c.id });
+  }
+
+  for (const f of enabled) {
+    const p = getPosture(state, f.id);
+    if (p.status === 'have' && p.expires) {
+      const days = daysBetween(today, p.expires);
+      if (days <= CERT_SOON_DAYS) {
+        push({ kind: 'certificate', days, date: p.expires, title: `${f.short} certificate or report`, detail: p.body || 'Renewal', ref: { type: 'framework', id: f.id } });
+      }
+    } else if (p.status === 'want' && p.target) {
+      const days = daysBetween(today, p.target);
+      if (days <= soon && frameworkStats(f, state).readiness < 1) {
+        push({ kind: 'target', days, date: p.target, title: `${f.short} target date`, detail: `${Math.round(frameworkStats(f, state).readiness * 100)}% done`, ref: { type: 'framework', id: f.id } });
+      }
+    }
   }
 
   for (const r of state.risks) {

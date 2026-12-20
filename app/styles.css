@@ -2327,3 +2327,310 @@ dialog.sheet.small-sheet {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ framework picker */
+
+.picker {
+  display: grid;
+  gap: 14px;
+}
+
+.picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.picker-bar .search {
+  flex: 1 1 240px;
+}
+
+.picker-bar .search svg {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.picker-regions,
+.picker-bundles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.region-chip,
+.bundle-chip {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.4s var(--spring);
+}
+
+.region-chip:hover,
+.bundle-chip:hover {
+  background: var(--fill-3, var(--fill));
+}
+
+.region-chip:active,
+.bundle-chip:active {
+  transform: scale(0.96);
+}
+
+.region-chip.on,
+.bundle-chip.on {
+  color: #fff;
+  background: var(--accent-fill);
+}
+
+.region-chip:focus-visible,
+.bundle-chip:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.picker-summary {
+  margin: -4px 0 0;
+}
+
+.picker-list {
+  display: grid;
+  gap: 18px;
+}
+
+.picker-cat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+.picker-cat-head p {
+  margin: 2px 0 0;
+}
+
+.picker-cat-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.fw-tile-full {
+  margin-top: -4px;
+  line-height: 1.3;
+}
+
+.fw-tile-full:empty {
+  display: none;
+}
+
+.chip.cert-chip {
+  color: var(--ok-text);
+  background: color-mix(in oklab, var(--ok) 14%, transparent);
+}
+
+.chip.cert-chip svg {
+  width: 13px;
+  height: 13px;
+}
+
+.fw-posture {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgb(0 0 0 / 10%);
+}
+
+.fw-posture button {
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.fw-posture button.on {
+  color: var(--text);
+  background: var(--glass-solid);
+  box-shadow: 0 2px 8px -2px rgb(0 0 0 / 25%);
+}
+
+.fw-posture button[data-posture='have'].on {
+  color: var(--ok-text);
+}
+
+.fw-posture button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.fw-tile-delete {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+
+.fw-tile:has(.fw-tile-delete) .fw-posture {
+  margin-right: 40px;
+}
+
+/* ------------------------------------------------------------------ where you stand */
+
+.posture-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.posture-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.5s var(--spring);
+}
+
+.posture-stat:hover {
+  transform: translateY(-2px);
+}
+
+.posture-num {
+  font-size: 1.6rem;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.posture-stat.have .posture-num {
+  color: var(--ok-text);
+}
+
+.posture-stat.want .posture-num {
+  color: var(--accent);
+}
+
+.posture-stat.warn .posture-num {
+  color: var(--warn-text);
+}
+
+.posture-stat.danger .posture-num {
+  color: var(--danger-text);
+}
+
+.posture-stat.quiet .posture-num {
+  color: var(--text-3);
+}
+
+.fw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--text-2);
+  background: var(--fill-2);
+  white-space: nowrap;
+}
+
+.fw-badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.fw-badge.have {
+  color: var(--ok-text);
+  background: color-mix(in oklab, var(--ok) 14%, transparent);
+}
+
+.fw-badge.have.soon {
+  color: var(--warn-text);
+  background: color-mix(in oklab, var(--warn) 16%, transparent);
+}
+
+.fw-badge.have.late {
+  color: var(--danger-text);
+  background: color-mix(in oklab, var(--danger) 14%, transparent);
+}
+
+.fw-badge.want {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.ring-card {
+  position: relative;
+}
+
+.ring-card > .fw-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.ring-card:has(> .fw-badge) .ring-info {
+  padding-top: 18px;
+}
+
+.fw-posture-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.fw-posture-line .btn {
+  margin-left: -4px;
+}
+
+.stack-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.po-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .picker-cat-head {
+    flex-direction: column;
+  }
+
+  .ring-card > .fw-badge {
+    top: 8px;
+    right: 8px;
+  }
+}

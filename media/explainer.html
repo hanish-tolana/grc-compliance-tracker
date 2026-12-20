@@ -34,14 +34,24 @@
   .f-gdpr { --a: #fbbf24; --b: #b45309; }
   .f-hipaa { --a: #fb7185; --b: #be123c; }
 
-  /* shot 1: five frameworks */
-  .s1-row { left: 138px; top: 196px; display: grid; grid-template-columns: repeat(5, 300px); gap: 36px; }
-  .fw-tile { height: 486px; border-radius: 44px; padding: 40px 34px; display: grid; align-content: start; gap: 8px; }
-  .fw-tile .fwic { width: 96px; height: 96px; margin-bottom: 26px; }
-  .fw-tile .fw-name { font-size: 40px; font-weight: 760; letter-spacing: -0.03em; line-height: 1.1; }
-  .fw-tile .fw-pub { font-size: 24px; font-weight: 600; color: var(--text-2); }
-  .fw-tile .fw-num { margin-top: 34px; font-size: 104px; font-weight: 780; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .fw-tile .fw-unit { font-size: 26px; font-weight: 620; color: var(--text-2); }
+  /* shot 1: the whole catalog as a wall of chips */
+  .s1-wall { left: 90px; top: 70px; width: 1740px; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 13px 14px; }
+  .wc { height: 68px; padding: 0 26px 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; box-sizing: border-box; }
+  .wc .fwic { width: 44px; height: 44px; border-radius: 14px; }
+  .wc .fwic svg { width: 54%; height: 54%; }
+  .wc .tag { margin-left: 4px; height: 36px; padding: 0 12px; display: grid; place-items: center; border-radius: 999px; font-size: 21px; font-weight: 700; }
+  .wc .tag.have { color: #a7f3d0; background: rgb(16 185 129 / 20%); }
+  .wc .tag.want { color: #c7d2fe; background: rgb(99 102 241 / 24%); }
+  .c-security { --a: #60a5fa; --b: #1d4ed8; }
+  .c-privacy { --a: #fbbf24; --b: #b45309; }
+  .c-cloud { --a: #22d3ee; --b: #0e7490; }
+  .c-industry { --a: #a78bfa; --b: #6d28d9; }
+  .c-regional { --a: #fb7185; --b: #be123c; }
+  .c-management { --a: #2dd4bf; --b: #0f766e; }
+  .c-quality { --a: #f472b6; --b: #9d174d; }
+  .c-continuity { --a: #fb923c; --b: #c2410c; }
+  .c-ai { --a: #e879f9; --b: #86198f; }
+  .c-accessibility { --a: #a3e635; --b: #4d7c0f; }
 
   /* shot 2: overview */
   .s2-head { left: 140px; top: 60px; }
@@ -159,8 +169,8 @@
   </defs>
 </svg>
 
-<!-- 1: five frameworks -->
-<section class="shot" id="s1"><div class="abs s1-row" id="s1-row"></div></section>
+<!-- 1: the whole catalog -->
+<section class="shot" id="s1"><div class="abs s1-wall" id="s1-wall"></div></section>
 
 <!-- 2: overview -->
 <section class="shot" id="s2">
@@ -310,7 +320,7 @@
 
   // ------------------------------------------------------------ captions
   const CAPS = [
-    [0.0, 4.4, 'Five frameworks. 387 requirements.'],
+    [0.0, 4.4, '46 frameworks, laws and marks.\nPick what you have and what you want.'],
     [4.8, 9.0, 'See where you stand, framework by framework.'],
     [9.3, 13.4, 'Overdue work and expiring evidence find you first.'],
     [13.9, 20.5, 'Do a control once.\nIt counts in every framework.'],
@@ -324,19 +334,63 @@
     return { a, b, el };
   });
 
-  // ------------------------------------------------------------ 1: the five built-in catalogs (counts from app/catalog)
-  const FW = [
-    ['f-nist', 'shield', 'NIST CSF 2.0', 'NIST', 106],
-    ['f-soc2', 'lock', 'SOC 2', 'AICPA', 61],
-    ['f-iso', 'grid', 'ISO 27001', 'ISO/IEC, 2022', 118],
-    ['f-gdpr', 'globe', 'GDPR', 'European Union', 34],
-    ['f-hipaa', 'heart', 'HIPAA', 'Security Rule', 68],
+  // ------------------------------------------------------------ 1: every bundled catalog (generated from app/catalog)
+  const CAT_ICON = { security: 'shield', privacy: 'lock', cloud: 'globe', industry: 'grid', regional: 'globe', management: 'grid', quality: 'grid', continuity: 'shield', ai: 'grid', accessibility: 'heart' };
+  const WALL = [
+    ["NIST CSF 2.0", "security"],
+    ["SOC 2", "security"],
+    ["ISO 27001", "security"],
+    ["GDPR", "privacy"],
+    ["HIPAA Security", "privacy"],
+    ["CIS Controls", "security"],
+    ["NIS2", "security"],
+    ["NIST 800-171", "security"],
+    ["CCPA/CPRA", "privacy"],
+    ["COPPA", "privacy"],
+    ["DPDP (India)", "privacy"],
+    ["ISO 27018", "privacy"],
+    ["ISO 27701", "privacy"],
+    ["LGPD", "privacy"],
+    ["NIST Privacy", "privacy"],
+    ["PDPA (SG)", "privacy"],
+    ["PIPEDA", "privacy"],
+    ["PIPL", "privacy"],
+    ["CSA CCM v4", "cloud"],
+    ["ISO 27017", "cloud"],
+    ["DORA", "industry"],
+    ["ISO 13485", "industry"],
+    ["ISO 22000", "industry"],
+    ["PCI DSS 4.0.1", "industry"],
+    ["TPN / MPA", "industry"],
+    ["Essential 8", "regional"],
+    ["bizSAFE", "regional"],
+    ["CERT-In (IN)", "regional"],
+    ["Cyber Ess. UK", "regional"],
+    ["Cyber Ess. SG", "regional"],
+    ["Cyber Trust SG", "regional"],
+    ["FTC Safeguards", "regional"],
+    ["SOX / ITGC", "regional"],
+    ["COBIT 2019", "management"],
+    ["ISO 14001", "management"],
+    ["ISO 37001", "management"],
+    ["ISO 37301", "management"],
+    ["ISO 45001", "management"],
+    ["ISO 50001", "management"],
+    ["ISO 20000-1", "management"],
+    ["CMMI V3.0", "quality"],
+    ["ISO 9001", "quality"],
+    ["ISO 22301", "continuity"],
+    ["EU AI Act", "ai"],
+    ["ISO 42001", "ai"],
+    ["WCAG 2.2", "accessibility"],
   ];
-  const tiles = FW.map(([cls, ic, name, pub, n]) => {
+  const TAGS = { 'ISO 27001': 'have', 'SOC 2': 'want', 'PCI DSS': 'have', 'TPN': 'want', 'bizSAFE': 'have', 'GDPR': 'have' };
+  const chips = WALL.map(([name, cat]) => {
     const el = document.createElement('div');
-    el.className = 'glass fw-tile';
-    el.innerHTML = `<span class="fwic ${cls}">${svg(ic, 2)}</span><b class="fw-name">${name}</b><span class="fw-pub">${pub}</span><span class="fw-num">${n}</span><span class="fw-unit">requirements</span>`;
-    $('#s1-row').append(el);
+    el.className = 'glass wc';
+    const tag = Object.keys(TAGS).find((k) => name.startsWith(k));
+    el.innerHTML = `<span class="fwic c-${cat}">${svg(CAT_ICON[cat] || 'grid', 2.2)}</span><span>${name}</span>${tag ? `<span class="tag ${TAGS[tag]}">${TAGS[tag] === 'have' ? 'Have it' : 'Working on it'}</span>` : ''}`;
+    $('#s1-wall').append(el);
     return el;
   });
 
@@ -490,13 +544,14 @@
     root.setProperty('--py', (Math.cos(t * 0.17) * 0.5).toFixed(3));
     for (const c of CAPS) c.el.style.opacity = (c.a === 0 ? 1 - ease(lin(t, c.b - 0.3, c.b)) : fade(t, c.a, c.b, 0.3, 0.3)).toFixed(3);
 
-    // 1: five frameworks (frame 0 is already a full picture)
+    // 1: the wall of frameworks pops in chip by chip, then gathers towards the middle as the board takes over
     const out1 = ease(lin(t, 4.1, 4.7));
     show($('#s1'), 1 - out1);
-    tiles.forEach((el, i) => {
-      const float = 6 * Math.sin(t * 1.2 + i * 0.9);
-      const pull = (i - 2) * -45 * out1; // the five gather towards the middle as the board takes over
-      show(el, 1, float - 20 * out1, pull, 1 - 0.08 * out1);
+    chips.forEach((el, i) => {
+      const a = ease(lin(t, 0.05 + i * 0.03, 0.45 + i * 0.03));
+      const float = 5 * Math.sin(t * 1.3 + i * 0.7);
+      const pull = ((el.offsetLeft + el.offsetWidth / 2) - 860) * -0.08 * out1;
+      show(el, a, float + 16 * (1 - a) - 20 * out1, pull, 0.9 + 0.1 * a - 0.06 * out1);
     });
 
     // 2: overview
