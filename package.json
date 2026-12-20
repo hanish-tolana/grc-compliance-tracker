@@ -1,0 +1,91 @@
+{
+  "name": "trustboard",
+  "productName": "Trustboard",
+  "version": "1.0.0",
+  "description": "A private, offline compliance tracker for SOC 2, ISO 27001, NIST CSF 2.0, GDPR and HIPAA. Map each control once across frameworks, keep a risk register and export audit-ready spreadsheets. No account, no server.",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "author": "hanish-tolana",
+  "license": "MIT",
+  "homepage": "https://hanish-tolana.github.io/trustboard/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hanish-tolana/trustboard.git"
+  },
+  "keywords": [
+    "grc",
+    "compliance",
+    "soc2",
+    "iso27001",
+    "nist-csf",
+    "gdpr",
+    "hipaa",
+    "risk-register",
+    "controls",
+    "audit",
+    "offline",
+    "privacy",
+    "pwa"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "desktop": {
+    "width": 1240,
+    "height": 860,
+    "background": "#06070b",
+    "permissions": []
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.hanish-tolana.trustboard",
+    "productName": "Trustboard",
+    "files": [
+      "app/**/*",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Trustboard-Windows-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.business",
+      "artifactName": "Trustboard-Mac.${ext}",
+      "hardenedRuntime": false
+    }
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "minimatch@>=9.0.0": "^11.0.8",
+    "semver@>=7.0.0": "^7.8.6"
+  }
+}

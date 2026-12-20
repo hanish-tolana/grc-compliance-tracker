@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Trustboard: a private compliance tracker for SOC 2, ISO 27001, NIST CSF, GDPR and HIPAA</title>
+    <meta
+      name="description"
+      content="Track SOC 2, ISO 27001, NIST CSF 2.0, GDPR and HIPAA in one place. Map each control once and see it count across every framework, keep a risk register and export audit-ready spreadsheets. Free, offline, nothing uploaded."
+    />
+    <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="glass.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop class="s1" offset="0" />
+          <stop class="s2" offset="1" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <nav class="navbar liquid" aria-label="Main">
+      <a class="brand" href="#overview">
+        <img src="icons/icon-192.png" alt="" width="32" height="32" />
+        Trustboard
+      </a>
+      <nav class="tabbar liquid" id="tabbar" aria-label="Sections" hidden>
+        <a href="#overview" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="2" /><rect x="13.5" y="3.5" width="7" height="5" rx="2" /><rect x="13.5" y="11.5" width="7" height="9" rx="2" /><rect x="3.5" y="14.5" width="7" height="6" rx="2" /></svg>
+          <span>Overview</span>
+        </a>
+        <a href="#frameworks" data-view="frameworks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" /><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2" /></svg>
+          <span>Frameworks</span>
+        </a>
+        <a href="#controls" data-view="controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-3 8.1-7 9.8-4-1.7-7-5.4-7-9.8V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+          <span>Controls</span>
+        </a>
+        <a href="#risks" data-view="risks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z" /><path d="M12 10v4M12 17.5h.01" /></svg>
+          <span>Risks</span>
+        </a>
+        <a href="#reports" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9L14 3.5z" /><path d="M14 3.5V9h5.5M8.5 13h7M8.5 16.5h5" /></svg>
+          <span>Reports</span>
+        </a>
+      </nav>
+      <div class="nav-actions">
+        <span class="chip org-chip" id="org-chip" hidden></span>
+      </div>
+    </nav>
+
+    <main class="wrap" id="main" tabindex="-1">
+      <p class="banner glass danger" id="unreadable-banner" role="alert" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z" /><path d="M12 10v4M12 17.5h.01" /></svg>
+        <span>Some saved data could not be read, so a copy of it was kept. Download it before you make changes, so nothing is lost.</span>
+        <button class="btn sm" id="unreadable-download" type="button">Download the copy</button>
+      </p>
+      <p class="banner glass" id="storage-warning" role="status" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z" /><path d="M12 10v4M12 17.5h.01" /></svg>
+        <span>This browser is blocking storage, so your work will be lost when you close this page. Download a backup before leaving, or open Trustboard in a normal (not private) window.</span>
+      </p>
+      <p class="banner glass" id="demo-banner" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" /></svg>
+        <span>You are looking at sample data for a made-up company. Explore freely: nothing here is real.</span>
+        <button class="btn sm" id="demo-clear" type="button">Start fresh</button>
+      </p>
+
+      <!-- ============================================================ OVERVIEW -->
+      <section class="view" id="view-overview" aria-labelledby="overview-h">
+        <!-- First run: choose frameworks -->
+        <div id="onboard" hidden>
+          <header class="intro">
+            <p class="eyebrow"><span class="dot live"></span> Private · Offline · Free</p>
+            <h1 class="intro-title" id="overview-h">Compliance, <span class="shine-text">without the spreadsheet maze.</span></h1>
+            <p class="intro-lead muted">
+              Track SOC 2, ISO 27001, NIST CSF, GDPR and HIPAA in one place. Do each control once and watch it count in every framework.
+            </p>
+          </header>
+
+          <form class="glass pad onboard" id="onboard-form" novalidate>
+            <fieldset class="onboard-step">
+              <legend class="headline"><span class="step-num">1</span> Which frameworks do you work with?</legend>
+              <p class="muted small">Pick any number. You can change this later, and add a framework of your own.</p>
+              <div class="fw-tiles" id="fw-tiles"></div>
+            </fieldset>
+
+            <fieldset class="onboard-step">
+              <legend class="headline"><span class="step-num">2</span> Start with common controls?</legend>
+              <label class="switch">
+                <input type="checkbox" role="switch" id="ob-starter" checked />
+                <span class="switch-ui"></span>
+                <span class="switch-text">
+                  Add 28 everyday controls, already mapped
+                  <span class="small muted block">Things like multi-factor sign-in, backups and an incident plan, each linked to the requirements it helps meet.</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <fieldset class="onboard-step">
+              <legend class="headline"><span class="step-num">3</span> Your organization <span class="subtle">(optional)</span></legend>
+              <label class="field">
+                <span class="visually-hidden">Organization name</span>
+                <input class="input" id="ob-org" type="text" maxlength="120" placeholder="Organization name" autocomplete="organization" />
+              </label>
+            </fieldset>
+
+            <p class="form-error" id="ob-error" role="alert" hidden></p>
+            <div class="onboard-actions">
+              <button class="btn primary lg" type="submit">Start tracking</button>
+              <button class="btn glassy lg" type="button" id="ob-demo">Try it with sample data</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" hidden>
+          <header class="view-head">
+            <div>
+              <p class="eyebrow" id="dash-eyebrow">Overview</p>
+              <h1 class="title" id="dash-title">Where you stand</h1>
+            </div>
+            <p class="muted small" id="dash-date"></p>
+          </header>
+
+          <div class="ring-row" id="ring-row"></div>
+
+          <div class="dash-grid">
+            <section class="glass pad panel" aria-labelledby="att-h">
+              <div class="panel-head">
+                <h2 class="headline" id="att-h">Needs attention</h2>
+                <span class="chip" id="att-count"></span>
+              </div>
+              <ul class="att-list" id="att-list"></ul>
+              <p class="muted small empty-note" id="att-empty" hidden>Nothing due in the next 30 days. Nicely done.</p>
+              <button class="btn sm plain" id="att-more" type="button" hidden></button>
+            </section>
+
+            <section class="glass pad panel" aria-labelledby="mini-risk-h">
+              <div class="panel-head">
+                <h2 class="headline" id="mini-risk-h">Risk at a glance</h2>
+                <a class="btn sm plain" href="#risks">Open register</a>
+              </div>
+              <div class="mini-heat" id="mini-heat" role="img"></div>
+              <ul class="top-risks" id="top-risks"></ul>
+            </section>
+          </div>
+
+          <section class="glass pad panel" aria-labelledby="log-h">
+            <div class="panel-head">
+              <h2 class="headline" id="log-h">Recent activity</h2>
+            </div>
+            <ol class="log-list" id="log-list"></ol>
+          </section>
+        </div>
+
+        <section class="section" id="features" aria-labelledby="features-h">
+          <div class="section-head">
+            <p class="eyebrow">Why Trustboard</p>
+            <h2 class="title" id="features-h">One board for every audit.</h2>
+          </div>
+          <div class="grid-auto">
+            <article class="glass feature" data-tilt="4" data-reveal="0">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="5.5" r="2.5" /><circle cx="18" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="M8.3 11l7.4-4.4M8.5 12h7M8.3 13l7.4 4.4" /></svg></div>
+              <h3>Do it once, count it everywhere</h3>
+              <p>Link a control, like multi-factor sign-in, to requirements in several frameworks and see one piece of work move them all.</p>
+            </article>
+            <article class="glass feature" data-tilt="4" data-reveal="1">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17" /></svg></div>
+              <h3>A risk map you can drag</h3>
+              <p>Place each risk by likelihood and impact, see it before and after your controls, and drag it when things change.</p>
+            </article>
+            <article class="glass feature" data-tilt="4" data-reveal="2">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9L14 3.5z" /><path d="M14 3.5V9h5.5M8.5 13.5l2 2 4-4" /></svg></div>
+              <h3>Audit-ready exports</h3>
+              <p>Spreadsheets of every requirement, an ISO 27001 Statement of Applicability, your controls and risk register, or a printable summary.</p>
+            </article>
+            <article class="glass feature" data-tilt="4" data-reveal="3">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg></div>
+              <h3>Your data stays yours</h3>
+              <p>No account, no server, no tracking. Everything lives on this device and in backup files you control.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="video" aria-labelledby="video-h">
+          <div class="section-head">
+            <p class="eyebrow">See it in action</p>
+            <h2 class="title" id="video-h">Trustboard in under a minute.</h2>
+          </div>
+          <div class="glass video-card" data-reveal>
+            <video controls playsinline preload="none" poster="media/explainer-poster.jpg">
+              <source src="media/explainer.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </section>
+
+        <section class="section" id="faq" aria-labelledby="faq-h">
+          <div class="section-head">
+            <p class="eyebrow">Questions</p>
+            <h2 class="title" id="faq-h">Good to know.</h2>
+          </div>
+          <div class="faq">
+            <details class="glass">
+              <summary>Will this make us compliant or certified?</summary>
+              <p>
+                No tool can do that on its own. Trustboard helps you organize the work, see the gaps and gather what an auditor will ask for.
+                Certification and attestation come from an accredited auditor, and legal questions belong with a qualified adviser.
+              </p>
+            </details>
+            <details class="glass">
+              <summary>Why are SOC 2 and ISO 27001 described in your own words?</summary>
+              <p>
+                Their official wording is copyrighted by the AICPA and ISO, so Trustboard lists every criterion and control by its official
+                number with a plain description of our own. Keep the official documents next to it. NIST CSF 2.0 is public domain, so its
+                official text is included in full; GDPR and HIPAA are summarized in plain language with their legal references.
+              </p>
+            </details>
+            <details class="glass">
+              <summary>Where is my data stored?</summary>
+              <p>
+                Only in this browser's storage on this device. Nothing is uploaded. Clearing your browser data deletes it, so download a backup
+                now and then from Reports. Evidence is stored as a name and a link to where the file really lives, such as your shared drive.
+              </p>
+            </details>
+            <details class="glass">
+              <summary>Can my team use it together?</summary>
+              <p>
+                There is no shared server, which keeps your data private. One person can keep the board and share exports, or pass a backup
+                file to a colleague who restores it on their device.
+              </p>
+            </details>
+            <details class="glass">
+              <summary>Are the starter control mappings official?</summary>
+              <p>
+                They are Trustboard's own suggestions, a head start to review rather than an official crosswalk. Add, remove or change any
+                link to fit how your organization works.
+              </p>
+            </details>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============================================================ FRAMEWORKS -->
+      <section class="view" id="view-frameworks" aria-labelledby="fw-h" hidden>
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">Frameworks</p>
+            <h1 class="title" id="fw-h">Requirements</h1>
+          </div>
+          <button class="btn glassy" id="manage-fw" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+            Manage frameworks
+          </button>
+        </header>
+
+        <nav class="fw-switch" id="fw-switch" aria-label="Frameworks turned on"></nav>
+
+        <div id="fw-body">
+          <section class="glass pad fw-hero" id="fw-hero" aria-live="polite"></section>
+
+          <div class="toolbar glass thin">
+            <label class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+              <span class="visually-hidden">Search requirements</span>
+              <input id="req-search" type="search" placeholder="Search requirements, owners, notes" autocomplete="off" />
+            </label>
+            <div class="segmented liquid filter-seg" id="req-filter" role="radiogroup" aria-label="Show">
+              <button type="button" role="radio" data-value="all" aria-selected="true">All</button>
+              <button type="button" role="radio" data-value="not-started">To do</button>
+              <button type="button" role="radio" data-value="in-progress">In progress</button>
+              <button type="button" role="radio" data-value="implemented">Done</button>
+              <button type="button" role="radio" data-value="not-applicable">N/A</button>
+            </div>
+          </div>
+          <p class="small muted kbd-hint">Tip: with a requirement selected, press <kbd>1</kbd> To do, <kbd>2</kbd> In progress, <kbd>3</kbd> Done or <kbd>4</kbd> Not applicable.</p>
+          <div id="req-groups"></div>
+          <p class="glass pad empty-note" id="req-none" hidden>No requirements match. Try a different search or filter.</p>
+        </div>
+        <div class="glass pad empty-state" id="fw-empty" hidden>
+          <h2 class="headline">No frameworks turned on</h2>
+          <p class="muted">Choose the frameworks you work with to see their requirements here.</p>
+          <button class="btn primary" type="button" data-action="manage-fw">Choose frameworks</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ CONTROLS -->
+      <section class="view" id="view-controls" aria-labelledby="ctl-h" hidden>
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">Controls</p>
+            <h1 class="title" id="ctl-h">Do it once, count it everywhere</h1>
+          </div>
+          <div class="head-actions">
+            <button class="btn glassy" id="add-starters" type="button" hidden>Add starter controls</button>
+            <button class="btn primary" id="add-control" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              Add control
+            </button>
+          </div>
+        </header>
+        <div class="toolbar glass thin">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+            <span class="visually-hidden">Search controls</span>
+            <input id="ctl-search" type="search" placeholder="Search controls" autocomplete="off" />
+          </label>
+          <div class="segmented liquid filter-seg" id="ctl-filter" role="radiogroup" aria-label="Show">
+            <button type="button" role="radio" data-value="all" aria-selected="true">All</button>
+            <button type="button" role="radio" data-value="in-place">In place</button>
+            <button type="button" role="radio" data-value="planned">Planned</button>
+            <button type="button" role="radio" data-value="needs-attention">Attention</button>
+            <button type="button" role="radio" data-value="review">Review due</button>
+          </div>
+        </div>
+        <div class="ctl-grid" id="ctl-grid"></div>
+        <div class="glass pad empty-state" id="ctl-empty" hidden>
+          <h2 class="headline">No controls yet</h2>
+          <p class="muted">
+            A control is something you do to stay safe, such as multi-factor sign-in or tested backups. Link each one to the requirements it
+            helps meet.
+          </p>
+          <div class="row">
+            <button class="btn primary" type="button" data-action="starters">Add 28 starter controls</button>
+            <button class="btn" type="button" data-action="add-control">Add your own</button>
+          </div>
+        </div>
+        <p class="glass pad empty-note" id="ctl-none" hidden>No controls match. Try a different search or filter.</p>
+      </section>
+
+      <!-- ============================================================ RISKS -->
+      <section class="view" id="view-risks" aria-labelledby="risk-h" hidden>
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">Risks</p>
+            <h1 class="title" id="risk-h">Risk register</h1>
+          </div>
+          <button class="btn primary" id="add-risk" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Add risk
+          </button>
+        </header>
+
+        <section class="glass pad heat-card" aria-labelledby="heat-h">
+          <div class="panel-head">
+            <div>
+              <h2 class="headline" id="heat-h">Heat map</h2>
+              <p class="small muted" id="heat-hint">Drag a risk to a new square, or select it and use the arrow keys.</p>
+            </div>
+            <div class="segmented liquid" id="heat-mode" role="radiogroup" aria-label="Score shown">
+              <button type="button" role="radio" data-value="inherent" aria-selected="true">Before controls</button>
+              <button type="button" role="radio" data-value="residual">After controls</button>
+            </div>
+          </div>
+          <div class="heat-wrap">
+            <span class="axis-y" aria-hidden="true">Impact</span>
+            <div class="ticks-y" id="ticks-y" aria-hidden="true"></div>
+            <div class="heat" id="heat"></div>
+            <div class="ticks-x" id="ticks-x" aria-hidden="true"></div>
+            <span class="axis-x" aria-hidden="true">Likelihood</span>
+          </div>
+          <p class="small muted" id="heat-unplaced" hidden></p>
+        </section>
+
+        <div class="toolbar plain-bar">
+          <div class="segmented liquid" id="risk-filter" role="radiogroup" aria-label="Show">
+            <button type="button" role="radio" data-value="open" aria-selected="true">Open</button>
+            <button type="button" role="radio" data-value="closed">Closed</button>
+            <button type="button" role="radio" data-value="all">All</button>
+          </div>
+        </div>
+        <ul class="risk-list" id="risk-list"></ul>
+        <div class="glass pad empty-state" id="risk-empty" hidden>
+          <h2 class="headline">No risks recorded</h2>
+          <p class="muted">Write down what could go wrong, how likely it is and how bad it would be. Then link the controls that reduce it.</p>
+          <button class="btn primary" type="button" data-action="add-risk">Add your first risk</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ REPORTS -->
+      <section class="view" id="view-reports" aria-labelledby="rep-h" hidden>
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">Reports</p>
+            <h1 class="title" id="rep-h">Exports and backups</h1>
+          </div>
+          <button class="btn primary" id="print-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5V3.5h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A2 2 0 0 1 5.5 8.5h13a2 2 0 0 1 2 2v5A1.5 1.5 0 0 1 19 17h-2" /><path d="M7 13.5h10v7H7z" /></svg>
+            Print summary
+          </button>
+        </header>
+        <div class="rep-grid">
+          <section class="glass pad panel" aria-labelledby="rep-fw-h">
+            <h2 class="headline" id="rep-fw-h">Spreadsheets</h2>
+            <p class="muted small">CSV files that open in Excel, Numbers or Google Sheets.</p>
+            <div class="rep-buttons" id="rep-buttons"></div>
+          </section>
+          <section class="glass pad panel" aria-labelledby="rep-backup-h">
+            <h2 class="headline" id="rep-backup-h">Backup and other devices</h2>
+            <p class="muted small">
+              Your board is saved only in this browser on this device. Download a backup now and then. Restoring a backup replaces what is
+              here, and you can undo it straight after.
+            </p>
+            <div class="row">
+              <button class="btn" id="export-btn" type="button">Download backup</button>
+              <button class="btn" id="import-btn" type="button">Restore from backup…</button>
+              <input type="file" id="import-file" accept=".json,application/json" hidden />
+            </div>
+          </section>
+          <section class="glass pad panel" aria-labelledby="rep-org-h">
+            <h2 class="headline" id="rep-org-h">Organization</h2>
+            <label class="field">
+              <span>Name shown on reports</span>
+              <input class="input" id="org-name" type="text" maxlength="120" placeholder="Organization name" autocomplete="organization" />
+            </label>
+          </section>
+          <section class="glass pad panel danger-zone" aria-labelledby="rep-erase-h">
+            <h2 class="headline" id="rep-erase-h">Erase everything</h2>
+            <p class="muted small">Removes every framework choice, status, control, risk and note from this device.</p>
+            <button class="btn danger" id="erase-btn" type="button">Erase this board…</button>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap glass">
+      <p>
+        Trustboard is free and open source. Nothing you enter leaves your device. It helps you organize compliance work and is not legal
+        advice. <a href="https://github.com/hanish-tolana/trustboard">View the source code</a>.
+      </p>
+      <div class="get-app">
+        <a class="btn sm glassy" href="https://github.com/hanish-tolana/trustboard/releases/latest/download/Trustboard-Windows-Setup.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" /></svg>
+          Windows
+        </a>
+        <a class="btn sm glassy" href="https://github.com/hanish-tolana/trustboard/releases/latest/download/Trustboard-Mac.dmg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" /></svg>
+          Mac
+        </a>
+      </div>
+    </footer>
+
+    <!-- Printed instead of the page (Reports → Print summary). -->
+    <article class="print-report" id="print-report" aria-hidden="true"></article>
+
+    <!-- ============================================================ requirement sheet (saves as you go) -->
+    <dialog class="sheet wide-sheet" id="req-sheet" aria-labelledby="req-title">
+      <div class="sheet-head">
+        <div class="sheet-title">
+          <span class="chip mono" id="req-code"></span>
+          <h2 class="headline" id="req-title"></h2>
+        </div>
+        <button type="button" class="btn icon sm" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <figure class="req-text">
+          <blockquote id="req-text"></blockquote>
+          <figcaption class="small muted" id="req-source"></figcaption>
+        </figure>
+
+        <div class="field">
+          <span class="label" id="req-status-label">Status</span>
+          <div class="segmented liquid status-seg" id="req-status" role="radiogroup" aria-labelledby="req-status-label">
+            <button type="button" role="radio" data-value="not-started" aria-selected="true">To do</button>
+            <button type="button" role="radio" data-value="in-progress">In progress</button>
+            <button type="button" role="radio" data-value="implemented">Done</button>
+            <button type="button" role="radio" data-value="not-applicable">N/A</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Owner</span>
+            <input class="input" id="req-owner" type="text" maxlength="80" placeholder="Who is responsible" autocomplete="off" list="owner-list" />
+          </label>
+          <label class="field">
+            <span>Due date</span>
+            <input class="input" id="req-due" type="date" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span id="req-notes-label">Notes</span>
+          <textarea id="req-notes" maxlength="4000" placeholder="How you meet it, gaps, decisions…"></textarea>
+        </label>
+
+        <section class="sub" aria-labelledby="req-ctl-h">
+          <h3 class="label" id="req-ctl-h">Controls that cover this</h3>
+          <ul class="link-chips" id="req-controls"></ul>
+          <div class="inline-add">
+            <label class="visually-hidden" for="req-link">Link a control</label>
+            <select id="req-link"></select>
+          </div>
+        </section>
+
+        <section class="sub" aria-labelledby="req-ev-h">
+          <h3 class="label" id="req-ev-h">Evidence</h3>
+          <ul class="ev-list" id="req-evidence"></ul>
+          <div class="ev-form" data-ev-form="req"></div>
+        </section>
+      </div>
+      <div class="sheet-foot">
+        <span class="small muted saved-note" id="req-saved" aria-live="polite"></span>
+        <button type="button" class="btn primary" data-close>Done</button>
+      </div>
+    </dialog>
+
+    <!-- ============================================================ control sheet -->
+    <dialog class="sheet wide-sheet" id="ctl-sheet" aria-labelledby="ctl-title">
+      <form id="ctl-form" novalidate>
+        <div class="sheet-head">
+          <h2 class="headline" id="ctl-title">Add control</h2>
+          <button type="button" class="btn icon sm" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <div class="grid-code">
+            <label class="field">
+              <span>Code</span>
+              <input class="input mono" id="c-code" type="text" maxlength="20" placeholder="IAM-01" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="field">
+              <span>Name</span>
+              <input class="input" id="c-name" type="text" maxlength="120" required placeholder="For example: Multi-factor sign-in" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field">
+            <span>What it involves <span class="subtle">(optional)</span></span>
+            <textarea id="c-desc" maxlength="4000" placeholder="What you do, how often, and where the proof lives"></textarea>
+          </label>
+          <div class="field">
+            <span class="label" id="c-status-label">Status</span>
+            <div class="segmented liquid" id="c-status" role="radiogroup" aria-labelledby="c-status-label">
+              <button type="button" role="radio" data-value="planned" aria-selected="true">Planned</button>
+              <button type="button" role="radio" data-value="in-place">In place</button>
+              <button type="button" role="radio" data-value="needs-attention">Needs attention</button>
+            </div>
+          </div>
+          <div class="grid3">
+            <label class="field">
+              <span>Owner</span>
+              <input class="input" id="c-owner" type="text" maxlength="80" placeholder="Who runs it" autocomplete="off" list="owner-list" />
+            </label>
+            <label class="field">
+              <span>Review</span>
+              <select id="c-frequency"></select>
+            </label>
+            <label class="field">
+              <span>Last reviewed</span>
+              <span class="date-row">
+                <input class="input" id="c-reviewed" type="date" />
+                <button class="btn sm" type="button" id="c-today">Today</button>
+              </span>
+            </label>
+          </div>
+
+          <section class="sub" aria-labelledby="c-map-h">
+            <div class="sub-head">
+              <h3 class="label" id="c-map-h">Covers these requirements</h3>
+              <span class="small muted" id="c-map-count"></span>
+            </div>
+            <div class="map-chips" id="c-maps"></div>
+            <div class="map-add">
+              <label class="visually-hidden" for="c-map-fw">Framework</label>
+              <select id="c-map-fw"></select>
+              <label class="visually-hidden" for="c-map-q">Find a requirement</label>
+              <input class="input" id="c-map-q" type="search" placeholder="Find a requirement to link" autocomplete="off" />
+            </div>
+            <ul class="map-results" id="c-map-results" aria-label="Matching requirements"></ul>
+          </section>
+
+          <section class="sub" aria-labelledby="c-ev-h">
+            <h3 class="label" id="c-ev-h">Evidence</h3>
+            <ul class="ev-list" id="c-evidence"></ul>
+            <div class="ev-form" data-ev-form="ctl"></div>
+          </section>
+          <p class="form-error" id="ctl-error" role="alert" hidden></p>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="btn danger foot-left" id="ctl-delete" hidden>Delete</button>
+          <button type="button" class="btn" data-close>Cancel</button>
+          <button type="submit" class="btn primary" id="ctl-save">Add control</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============================================================ risk sheet -->
+    <dialog class="sheet wide-sheet" id="risk-sheet" aria-labelledby="risk-title">
+      <form id="risk-form" novalidate>
+        <div class="sheet-head">
+          <h2 class="headline" id="risk-title">Add risk</h2>
+          <button type="button" class="btn icon sm" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <label class="field">
+            <span>What could go wrong?</span>
+            <input class="input" id="r-title" type="text" maxlength="160" required placeholder="For example: A stolen laptop exposes customer data" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Details <span class="subtle">(optional)</span></span>
+            <textarea id="r-desc" maxlength="4000" placeholder="Causes, what would be affected, what you already do"></textarea>
+          </label>
+          <div class="grid2">
+            <label class="field">
+              <span>Category</span>
+              <select id="r-category"></select>
+            </label>
+            <label class="field">
+              <span>Owner</span>
+              <input class="input" id="r-owner" type="text" maxlength="80" placeholder="Who looks after it" autocomplete="off" list="owner-list" />
+            </label>
+          </div>
+
+          <div class="score-grid">
+            <fieldset class="score-box">
+              <legend class="label">Before controls</legend>
+              <div class="field">
+                <span class="small muted" id="r-l-label">Likelihood</span>
+                <div class="segmented liquid scale-seg" id="r-l" role="radiogroup" aria-labelledby="r-l-label"></div>
+              </div>
+              <div class="field">
+                <span class="small muted" id="r-i-label">Impact</span>
+                <div class="segmented liquid scale-seg" id="r-i" role="radiogroup" aria-labelledby="r-i-label"></div>
+              </div>
+              <p class="score-out" id="r-score"></p>
+            </fieldset>
+            <fieldset class="score-box">
+              <legend class="label">After controls</legend>
+              <div class="field">
+                <span class="small muted" id="r-rl-label">Likelihood</span>
+                <div class="segmented liquid scale-seg" id="r-rl" role="radiogroup" aria-labelledby="r-rl-label"></div>
+              </div>
+              <div class="field">
+                <span class="small muted" id="r-ri-label">Impact</span>
+                <div class="segmented liquid scale-seg" id="r-ri" role="radiogroup" aria-labelledby="r-ri-label"></div>
+              </div>
+              <p class="score-out" id="r-rscore"></p>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <span class="label" id="r-t-label">Decision</span>
+            <div class="segmented liquid" id="r-treatment" role="radiogroup" aria-labelledby="r-t-label">
+              <button type="button" role="radio" data-value="mitigate" aria-selected="true">Reduce</button>
+              <button type="button" role="radio" data-value="accept">Accept</button>
+              <button type="button" role="radio" data-value="transfer">Transfer</button>
+              <button type="button" role="radio" data-value="avoid">Avoid</button>
+            </div>
+          </div>
+
+          <fieldset class="sub">
+            <legend class="label">Controls that reduce it</legend>
+            <div class="pick-chips" id="r-controls"></div>
+            <p class="small muted" id="r-controls-empty" hidden>Add controls first, then link them here.</p>
+          </fieldset>
+
+          <div class="grid2">
+            <label class="field">
+              <span>Next review</span>
+              <input class="input" id="r-review" type="date" />
+            </label>
+            <label class="switch closed-row">
+              <input type="checkbox" role="switch" id="r-closed" />
+              <span class="switch-ui"></span>
+              <span class="switch-text">Closed <span class="small muted block">No longer a risk</span></span>
+            </label>
+          </div>
+          <p class="form-error" id="risk-error" role="alert" hidden></p>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="btn danger foot-left" id="risk-delete" hidden>Delete</button>
+          <button type="button" class="btn" data-close>Cancel</button>
+          <button type="submit" class="btn primary" id="risk-save">Add risk</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============================================================ manage frameworks -->
+    <dialog class="sheet" id="fw-sheet" aria-labelledby="fws-title">
+      <div class="sheet-head">
+        <h2 class="headline" id="fws-title">Frameworks</h2>
+        <button type="button" class="btn icon sm" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p class="muted small">Turning a framework off hides it. Its statuses and notes are kept for when you turn it back on.</p>
+        <ul class="fw-manage" id="fw-manage"></ul>
+
+        <details class="add-fw" id="add-fw">
+          <summary class="btn glassy">Add your own framework</summary>
+          <form id="cfw-form" novalidate>
+            <div class="grid-code">
+              <label class="field">
+                <span>Short name</span>
+                <input class="input" id="cfw-short" type="text" maxlength="14" placeholder="PCI DSS" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Full name</span>
+                <input class="input" id="cfw-name" type="text" maxlength="80" required placeholder="Payment Card Industry Data Security Standard" autocomplete="off" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Requirements, one per line</span>
+              <textarea id="cfw-reqs" rows="6" spellcheck="false" placeholder="1.1 Firewall rules are documented&#10;1.2 Default passwords are changed&#10;Section: Access control&#10;7.1 Access is limited to what each job needs"></textarea>
+            </label>
+            <p class="small muted">Start a line with an id, then the requirement. A line starting with “Section:” begins a new group.</p>
+            <p class="form-error" id="cfw-error" role="alert" hidden></p>
+            <button class="btn primary" type="submit">Add framework</button>
+          </form>
+        </details>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn primary" data-close>Done</button>
+      </div>
+    </dialog>
+
+    <!-- ============================================================ confirm -->
+    <dialog class="sheet small-sheet" id="confirm-sheet" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <div class="sheet-head">
+          <h2 class="headline" id="confirm-title"></h2>
+        </div>
+        <div class="sheet-body">
+          <p class="muted" id="confirm-text"></p>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn" value="cancel">Cancel</button>
+          <button class="btn danger" value="ok" id="confirm-ok"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <datalist id="owner-list"></datalist>
+  </body>
+</html>
