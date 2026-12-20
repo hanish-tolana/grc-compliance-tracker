@@ -302,7 +302,7 @@ function render() {
   const org = state.org.name;
   $('#org-chip').hidden = !org;
   $('#org-chip').textContent = org;
-  $('#demo-banner').hidden = !state.meta?.demo;
+  $('#demo-banner').hidden = !(state.meta?.demo && isStarted);
   $('#unreadable-banner').hidden = !state.unreadable;
   document.title =
     ui.view === 'overview' || !isStarted
