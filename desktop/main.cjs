@@ -34,7 +34,8 @@ if (!gotLock) app.quit();
 function isSafeExternal(url) {
   try {
     const u = new URL(url);
-    return u.protocol === 'https:' || u.protocol === 'mailto:';
+    // The app lets people attach http:// evidence links, so those must open too.
+    return u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'mailto:';
   } catch {
     return false;
   }

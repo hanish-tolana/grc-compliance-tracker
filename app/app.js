@@ -230,11 +230,18 @@ function commit(mutate, { log, undo, toast, tone = 'ok' } = {}) {
   save();
   render();
   if (undo) {
+    // Undo puts the whole board back as it was. That is only right while nothing else has changed since.
+    const after = JSON.stringify(state);
     capsule.show(undo, {
       tone,
       action: {
         label: 'Undo',
         onClick: () => {
+          saveReqFields.flush();
+          if (JSON.stringify(state) !== after) {
+            capsule.show('Too late to undo: the board has changed since', { tone: 'warn' });
+            return;
+          }
           state = normalizeState(JSON.parse(before), BUILT_IN_IDS).state;
           save();
           render();
@@ -273,7 +280,13 @@ const enabledFrameworks = () => allFrameworks(state).filter((f) => state.framewo
 const started = () => state.frameworks.length > 0;
 
 function readHash() {
-  const [view, arg] = decodeURIComponent(location.hash.slice(1)).split('/');
+  let hash = '';
+  try {
+    hash = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    /* a broken link such as "#%": open the overview */
+  }
+  const [view, arg] = hash.split('/');
   ui.view = VIEWS.includes(view) ? view : 'overview';
   if (ui.view === 'frameworks' && arg) ui.fw = arg;
   if (!started()) ui.view = 'overview';
@@ -739,17 +752,20 @@ $('#onboard-form').addEventListener('submit', (e) => {
   err.hidden = true;
   const withStarters = $('#ob-starter').checked;
   const org = $('#ob-org').value.trim().slice(0, 120);
+  let startersAdded = 0;
   commit((s) => {
+    // Coming from the sample board: none of the made-up company's data may end up in the real one.
+    if (s.meta?.demo) Object.assign(s, emptyState());
     s.frameworks = chosen;
     for (const id of chosen) if (obSel.get(id) === 'have') setPosture(s, id, { status: 'have' });
-    s.org.name = org;
+    s.org.name = org || s.org.name;
     s.meta = {};
-    if (withStarters) addStarters(s);
+    if (withStarters) startersAdded = addStarters(s);
     addLog(s, `Started tracking ${chosen.map((id) => frameworkById(s, id).short).join(', ')}`);
   });
   obSel.clear();
   haptic(12);
-  capsule.show(withStarters ? 'Your board is ready, with 28 starter controls' : 'Your board is ready', { tone: 'ok' });
+  capsule.show(startersAdded ? `Your board is ready, with ${plural(startersAdded, 'starter control')}` : 'Your board is ready', { tone: 'ok' });
   location.hash = '#overview';
   render();
   scrollTo({ top: 0, behavior: 'instant' });
@@ -1014,8 +1030,16 @@ initSegmented($('#req-filter'), (v) => {
 /* ------------------------------------------------------------------ dialogs (shared) */
 
 for (const dialog of document.querySelectorAll('dialog.sheet')) {
+  // Selecting text and releasing the mouse outside the sheet also "clicks" the backdrop.
+  // Close only when the press started on the backdrop too, so a half-filled form is never thrown away.
+  let pressedOn = null;
+  dialog.addEventListener('pointerdown', (e) => {
+    pressedOn = e.target;
+  });
   dialog.addEventListener('click', (e) => {
-    if (e.target === dialog || e.target.closest('[data-close]')) dialog.close('cancel');
+    const onBackdrop = e.target === dialog && (pressedOn === dialog || pressedOn === null);
+    pressedOn = null;
+    if (onBackdrop || e.target.closest('[data-close]')) dialog.close('cancel');
   });
 }
 
@@ -1152,6 +1176,8 @@ function openReq(key) {
 }
 
 function fillReq(key, { keepFields = false } = {}) {
+  // Text typed a moment ago may still be waiting to be saved; save it before the fields are refilled.
+  if (keepFields && key === openReqKey) saveReqFields.flush();
   const [fid, rid] = splitKey(key);
   const f = frameworkById(state, fid);
   const r = f?.requirements.find((x) => x.id === rid);
@@ -2149,7 +2175,8 @@ $('#import-file').addEventListener('change', async (e) => {
       const meta = s.meta;
       Object.assign(s, next);
       s.meta = { ...meta, demo: false };
-      addLog(s, `Restored a backup${raw.exportedAt ? ` from ${fmtDate(String(raw.exportedAt).slice(0, 10))}` : ''}`);
+      const exported = new Date(raw.exportedAt);
+      addLog(s, `Restored a backup${raw.exportedAt && !Number.isNaN(+exported) ? ` from ${fmtDate(todayLocal(exported))}` : ''}`);
     },
     { undo: errors.length ? `Backup restored. ${plural(errors.length, 'entry', 'entries')} could not be read.` : 'Backup restored', tone: errors.length ? 'warn' : 'ok' },
   );
@@ -2159,8 +2186,11 @@ $('#import-file').addEventListener('change', async (e) => {
 $('#unreadable-download').addEventListener('click', () => {
   const copy = store.unreadableCopy();
   if (copy) download(`trustboard-unreadable-${today()}.json`, copy, 'application/json');
-  store.release();
+  // The user has the copy now: stop keeping it, stop warning, and save normally again.
+  store.discardUnreadable();
+  delete state.unreadable;
   save();
+  render();
 });
 
 function confirmSheet(title, text, okLabel) {

@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the app so it opens without a connection.
 // Bump VERSION whenever app files change so visitors get the new copy.
-const VERSION = 'trustboard-v3';
+const VERSION = 'trustboard-v4';
 const SHELL = [
   './',
   'index.html',
@@ -68,6 +68,7 @@ const SHELL = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
+  'media/explainer-poster.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -96,7 +97,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/media/')) return;
+  // The video is large and streamed in ranges, so it always comes from the network. Its poster image is kept offline.
+  if (url.pathname.endsWith('.mp4')) return;
 
   event.respondWith(
     caches.open(VERSION).then(async (cache) => {
