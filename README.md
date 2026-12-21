@@ -229,11 +229,6 @@ readiness and coverage numbers, review dates and month ends, risk scoring, the *
 framework, spreadsheet export (including formula escaping and the Statement of Applicability), backup and restore, and
 how saved data that can't be read is kept.
 
-## Explainer video
-
-The video is made from [`media/explainer.html`](media/explainer.html), a page drawn with the app's own styles.
-[`media/README.md`](media/README.md) says how to render it again.
-
 ## License
 
 [MIT](LICENSE). The app uses the [Inter](https://rsms.me/inter/) typeface, under the SIL Open Font License
