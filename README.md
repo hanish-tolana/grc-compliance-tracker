@@ -2,7 +2,7 @@
   <img src="app/icons/icon-192.png" width="96" height="96" alt="Trustboard icon">
 </p>
 
-<h1 align="center">Trustboard</h1>
+<h1 align="center">Trustboard: GRC compliance tracker for SOC 2, ISO 27001, GDPR, HIPAA and more</h1>
 
 <p align="center">
   <a href="https://hanish-tolana.github.io/trustboard/media/explainer.mp4"><img src="docs/preview.gif" width="720" alt="Watch the explainer: readiness rings fill up, one control lights up requirements in three frameworks, and a risk is dragged across the heat map"></a><br>

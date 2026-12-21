@@ -13,16 +13,19 @@
     "url": "https://github.com/hanish-tolana/trustboard.git"
   },
   "keywords": [
-    "grc",
-    "compliance",
+    "compliance-tracker",
+    "grc-tool",
+    "risk-register",
     "soc2",
     "iso27001",
+    "pci-dss",
+    "audit",
+    "grc",
+    "compliance",
     "nist-csf",
     "gdpr",
     "hipaa",
-    "risk-register",
     "controls",
-    "audit",
     "offline",
     "privacy",
     "pwa"
