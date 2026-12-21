@@ -196,39 +196,6 @@ was not final when this catalog was written.
 Spreadsheet cells that start with `=`, `+`, `-` or `@` are exported with a leading apostrophe, so a spreadsheet app
 never runs them as formulas.
 
-## Run it locally
-
-The web app is plain HTML, CSS and JavaScript with no build step:
-
-```sh
-python -m http.server 8080 -d app
-# or: npx serve app
-```
-
-Then open http://localhost:8080.
-
-## Build the desktop apps
-
-```sh
-npm install
-npm start        # run the desktop app
-npm run dist     # build an installer for your system into dist/
-```
-
-Installers for Windows and Mac are built automatically by GitHub Actions when a version tag such as `v1.0.0` is pushed,
-and attached to the [latest release](https://github.com/hanish-tolana/trustboard/releases/latest).
-
-## Tests
-
-```sh
-npm test
-```
-
-The tests check the framework catalogs (ids, counts, structure), that every starter control maps to a real requirement,
-readiness and coverage numbers, review dates and month ends, risk scoring, the *Needs attention* list, pasting your own
-framework, spreadsheet export (including formula escaping and the Statement of Applicability), backup and restore, and
-how saved data that can't be read is kept.
-
 ## License
 
 [MIT](LICENSE). The app uses the [Inter](https://rsms.me/inter/) typeface, under the SIL Open Font License
