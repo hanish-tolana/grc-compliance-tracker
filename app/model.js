@@ -1,4 +1,4 @@
-// Trustboard's data model and every number shown on screen. Pure functions: no DOM, no storage,
+// Covenara's data model and every number shown on screen. Pure functions: no DOM, no storage,
 // so the same code runs in the browser, the desktop app and the tests.
 
 export const DATA_VERSION = 1;
@@ -365,7 +365,7 @@ export function isBlankPosture(p) {
 export function normalizeState(raw, builtInIds = [], now = Date.now()) {
   const errors = [];
   const state = emptyState();
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { state, errors: ['This is not Trustboard data.'] };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { state, errors: ['This is not Covenara data.'] };
 
   state.org.name = str(raw.org?.name, 120);
   state.meta = raw.meta && typeof raw.meta === 'object' && !Array.isArray(raw.meta) ? { ...raw.meta } : {};
@@ -706,5 +706,5 @@ export function matchesRequirement(req, assessment, { query = '', status = 'all'
 
 export function exportState(state, now = new Date()) {
   const { meta, ...rest } = state;
-  return JSON.stringify({ app: 'trustboard', exportedAt: now.toISOString(), ...rest, version: DATA_VERSION }, null, 2);
+  return JSON.stringify({ app: 'covenara', exportedAt: now.toISOString(), ...rest, version: DATA_VERSION }, null, 2);
 }

@@ -1,16 +1,16 @@
 {
-  "name": "trustboard",
-  "productName": "Trustboard",
-  "version": "1.1.1",
+  "name": "covenara",
+  "productName": "Covenara",
+  "version": "2.0.0",
   "description": "A private, offline compliance tracker with more than 40 frameworks, laws and marks built in: SOC 2, ISO 27001, PCI DSS, NIST CSF 2.0, GDPR, HIPAA, TPN, bizSAFE and more. Pick what you have and what you are working toward, map each control once, keep a risk register and export audit-ready spreadsheets. No account, no server.",
   "type": "module",
   "main": "desktop/main.cjs",
   "author": "hanish-tolana",
   "license": "MIT",
-  "homepage": "https://hanish-tolana.github.io/trustboard/",
+  "homepage": "https://hanish-tolana.github.io/grc-compliance-tracker/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hanish-tolana/trustboard.git"
+    "url": "https://github.com/hanish-tolana/grc-compliance-tracker.git"
   },
   "keywords": [
     "compliance-tracker",
@@ -28,7 +28,9 @@
     "controls",
     "offline",
     "privacy",
-    "pwa"
+    "pwa",
+    "iso-27001",
+    "soc-2"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
@@ -48,8 +50,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "io.github.hanish-tolana.trustboard",
-    "productName": "Trustboard",
+    "appId": "io.github.hanish-tolana.covenara",
+    "productName": "Covenara",
     "files": [
       "app/**/*",
       "desktop/**/*",
@@ -68,7 +70,7 @@
           ]
         }
       ],
-      "artifactName": "Trustboard-Windows-Setup.${ext}"
+      "artifactName": "Covenara-Windows-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -84,7 +86,7 @@
         }
       ],
       "category": "public.app-category.business",
-      "artifactName": "Trustboard-Mac.${ext}",
+      "artifactName": "Covenara-Mac.${ext}",
       "hardenedRuntime": false,
       "identity": "-"
     }

@@ -61,5 +61,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" out/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Trustboard ${GITHUB_REF_NAME#v} – GRC Compliance Tracker" \
+            --title "Covenara ${GITHUB_REF_NAME#v} – GRC Compliance Tracker" \
             --generate-notes

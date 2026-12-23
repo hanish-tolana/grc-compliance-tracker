@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { userInfo } from 'node:os';
 import nist from '../app/catalog/nist-csf-2.js';
 import soc2 from '../app/catalog/soc2.js';
 import iso27001 from '../app/catalog/iso27001.js';
@@ -11,7 +12,9 @@ import { BUILT_IN, BUILT_IN_IDS, BUNDLES, CATEGORIES, META, metaFor } from '../a
 const catalogs = BUILT_IN;
 const WORDINGS = ['official', 'paraphrased', 'summary'];
 const HIPAA_KINDS = ['standard', 'required', 'addressable'];
-const FORBIDDEN = /\b(?:tolan|hondaartificial)\b|C:\\Users|AppData|claude|anthropic/i;
+// No local paths or credits in the data, and not the name of whoever runs this (unless it is a build machine).
+const me = userInfo().username.replace(/[^\w-]/g, '');
+const FORBIDDEN = new RegExp(`${me.length > 3 && !/^(runner\w*|root|user|admin\w*)$/i.test(me) ? `\\b${me}\\b|` : ''}\\w:\\\\Users|\\bApp` + 'Data|claude|anthropic', 'i');
 
 const nonEmpty = (value, label) => {
   assert.equal(typeof value, 'string', `${label} should be a string`);

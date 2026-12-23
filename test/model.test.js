@@ -205,7 +205,7 @@ test('normalizeState drops bad entries, reports them and never enables unknown f
   assert.deepEqual(state.risks[0].controls, ['c1']);
   assert.equal(state.log.length, 1);
   assert.equal(errors.length, 2); // the unrecognized key and the nameless control
-  assert.deepEqual(normalizeState([], []).errors, ['This is not Trustboard data.']);
+  assert.deepEqual(normalizeState([], []).errors, ['This is not Covenara data.']);
 });
 
 test('posture: have or working toward, cleaned, dropped when blank, and summarized', () => {

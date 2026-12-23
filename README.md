@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="app/icons/icon-192.png" width="96" height="96" alt="Trustboard icon">
+  <img src="app/icons/icon-192.png" width="96" height="96" alt="Covenara icon">
 </p>
 
-<h1 align="center">Trustboard: GRC compliance tracker for SOC 2, ISO 27001, GDPR, HIPAA and more</h1>
+<h1 align="center">Covenara: GRC compliance tracker for SOC 2, ISO 27001, GDPR, HIPAA and more</h1>
 
 <p align="center">
-  <a href="https://hanish-tolana.github.io/trustboard/media/explainer.mp4"><img src="docs/preview.gif" width="720" alt="Watch the explainer: readiness rings fill up, one control lights up requirements in three frameworks, and a risk is dragged across the heat map"></a><br>
-  <sub><a href="https://hanish-tolana.github.io/trustboard/media/explainer.mp4">▶ Watch the 37-second explainer</a></sub>
+  <a href="https://hanish-tolana.github.io/grc-compliance-tracker/media/explainer.mp4"><img src="docs/preview.gif" width="720" alt="Watch the explainer: readiness rings fill up, one control lights up requirements in three frameworks, and a risk is dragged across the heat map"></a><br>
+  <sub><a href="https://hanish-tolana.github.io/grc-compliance-tracker/media/explainer.mp4">▶ Watch the 41-second explainer</a></sub>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 ## Use it now
 
-**[Open Trustboard in your browser →](https://hanish-tolana.github.io/trustboard/)**
+**[Open Covenara in your browser →](https://hanish-tolana.github.io/grc-compliance-tracker/)**
 
 There is no account and no sign-up. Click **Try it with sample data** to look around a made-up company first, or pick
 your frameworks and start your own board. It works offline after the first visit, and on a phone you can use
@@ -27,8 +27,8 @@ your frameworks and start your own board. It works offline after the first visit
 
 | System  | Download |
 | ------- | -------- |
-| Windows | [Trustboard-Windows-Setup.exe](https://github.com/hanish-tolana/trustboard/releases/latest/download/Trustboard-Windows-Setup.exe) |
-| Mac     | [Trustboard-Mac.dmg](https://github.com/hanish-tolana/trustboard/releases/latest/download/Trustboard-Mac.dmg) (Apple silicon and Intel) |
+| Windows | [Covenara-Windows-Setup.exe](https://github.com/hanish-tolana/grc-compliance-tracker/releases/latest/download/Covenara-Windows-Setup.exe) |
+| Mac     | [Covenara-Mac.dmg](https://github.com/hanish-tolana/grc-compliance-tracker/releases/latest/download/Covenara-Mac.dmg) (Apple silicon and Intel) |
 
 The desktop apps are not code-signed yet, so your computer will warn you the first time:
 
@@ -47,9 +47,9 @@ a Singapore or India business, or a payments company.
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
 | [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) | 106 | US | Official text (public domain) |
-| [SOC 2 Trust Services Criteria](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2) | 61 | US · certifiable | In Trustboard's own words |
-| [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) | 118 | Global · certifiable | In Trustboard's own words |
-| [CIS Critical Security Controls v8.1](https://www.cisecurity.org/controls/v8-1) | 74 | Global | In Trustboard's own words |
+| [SOC 2 Trust Services Criteria](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2) | 61 | US · certifiable | In Covenara's own words |
+| [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) | 118 | Global · certifiable | In Covenara's own words |
+| [CIS Critical Security Controls v8.1](https://www.cisecurity.org/controls/v8-1) | 74 | Global | In Covenara's own words |
 | [NIS2 Directive](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) | 41 | EU | Plain summary |
 | [NIST SP 800-171 Rev. 3 Protecting Controlled Unclassified Information](https://csrc.nist.gov/pubs/sp/800/171/r3/final) | 97 | US · certifiable | Official text (public domain) |
 
@@ -62,8 +62,8 @@ a Singapore or India business, or a payments company.
 | [California Consumer Privacy Act (as amended by the CPRA)](https://cppa.ca.gov/regulations/) | 65 | US | Plain summary |
 | [Children's Online Privacy Protection Rule (COPPA Rule)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312) | 31 | US | Plain summary |
 | [Digital Personal Data Protection Act 2023 and DPDP Rules 2025 (India)](https://www.meity.gov.in/data-protection-framework) | 36 | India | Plain summary |
-| [ISO/IEC 27018:2019 Protection of PII in public clouds acting as PII processors](https://www.iso.org/standard/76559.html) | 39 | Global · certifiable | In Trustboard's own words |
-| [ISO/IEC 27701:2025 Privacy information management systems](https://www.iso.org/standard/27701) | 108 | Global · certifiable | In Trustboard's own words |
+| [ISO/IEC 27018:2019 Protection of PII in public clouds acting as PII processors](https://www.iso.org/standard/76559.html) | 39 | Global · certifiable | In Covenara's own words |
+| [ISO/IEC 27701:2025 Privacy information management systems](https://www.iso.org/standard/27701) | 108 | Global · certifiable | In Covenara's own words |
 | [Lei Geral de Proteção de Dados Pessoais (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | 27 | Brazil | Plain summary |
 | [NIST Privacy Framework 1.1](https://doi.org/10.6028/NIST.CSWP.40) | 103 | US | Official text (public domain) |
 | [Personal Data Protection Act 2012 (Singapore)](https://sso.agc.gov.sg/Act/PDPA2012) | 36 | Singapore | Plain summary |
@@ -74,29 +74,29 @@ a Singapore or India business, or a payments company.
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
-| [CSA Cloud Controls Matrix v4](https://cloudsecurityalliance.org/research/cloud-controls-matrix) | 197 | Global · certifiable | In Trustboard's own words |
-| [ISO/IEC 27017:2015 Information security controls for cloud services](https://www.iso.org/standard/43757.html) | 44 | Global · certifiable | In Trustboard's own words |
+| [CSA Cloud Controls Matrix v4](https://cloudsecurityalliance.org/research/cloud-controls-matrix) | 197 | Global · certifiable | In Covenara's own words |
+| [ISO/IEC 27017:2015 Information security controls for cloud services](https://www.iso.org/standard/43757.html) | 44 | Global · certifiable | In Covenara's own words |
 
 ### Industry
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
 | [Digital Operational Resilience Act (DORA)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) | 42 | EU | Plain summary |
-| [ISO 13485:2016 Medical devices quality management systems](https://www.iso.org/standard/59752.html) | 72 | Global · certifiable | In Trustboard's own words |
-| [ISO 22000:2018 Food safety management systems](https://www.iso.org/standard/65464.html) | 65 | Global · certifiable | In Trustboard's own words |
-| [PCI DSS v4.0.1 Payment Card Industry Data Security Standard](https://www.pcisecuritystandards.org/document_library/) | 110 | Global · certifiable | In Trustboard's own words |
-| [TPN assessment: MPA Content Security Best Practices](https://www.ttpn.org/) | 82 | Global · certifiable | In Trustboard's own words |
+| [ISO 13485:2016 Medical devices quality management systems](https://www.iso.org/standard/59752.html) | 72 | Global · certifiable | In Covenara's own words |
+| [ISO 22000:2018 Food safety management systems](https://www.iso.org/standard/65464.html) | 65 | Global · certifiable | In Covenara's own words |
+| [PCI DSS v4.0.1 Payment Card Industry Data Security Standard](https://www.pcisecuritystandards.org/document_library/) | 110 | Global · certifiable | In Covenara's own words |
+| [TPN assessment: MPA Content Security Best Practices](https://www.ttpn.org/) | 82 | Global · certifiable | In Covenara's own words |
 
 ### Country-specific
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
 | [ASD Essential Eight Maturity Model](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/essential-eight/essential-eight-maturity-model) | 24 | Australia | Official text (public domain) |
-| [bizSAFE workplace safety and health programme](https://www.tal.sg/wshc/programmes/bizsafe) | 24 | Singapore · certifiable | In Trustboard's own words |
+| [bizSAFE workplace safety and health programme](https://www.tal.sg/wshc/programmes/bizsafe) | 24 | Singapore · certifiable | In Covenara's own words |
 | [CERT-In Cyber Security Directions 2022, IT Act s.43A and SPDI Rules 2011 (India)](https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf) | 36 | India | Plain summary |
-| [Cyber Essentials (UK)](https://www.ncsc.gov.uk/cyberessentials/overview) | 33 | UK · certifiable | In Trustboard's own words |
-| [Cyber Essentials mark (Singapore)](https://www.csa.gov.sg/our-programmes/support-for-enterprises/sg-cyber-safe-programme/cybersecurity-certification-for-organisations/cyber-essentials/) | 75 | Singapore · certifiable | In Trustboard's own words |
-| [Cyber Trust mark (Singapore)](https://www.csa.gov.sg/our-programmes/support-for-enterprises/sg-cyber-safe-programme/cybersecurity-certification-for-organisations/cyber-trust/) | 107 | Singapore · certifiable | In Trustboard's own words |
+| [Cyber Essentials (UK)](https://www.ncsc.gov.uk/cyberessentials/overview) | 33 | UK · certifiable | In Covenara's own words |
+| [Cyber Essentials mark (Singapore)](https://www.csa.gov.sg/our-programmes/support-for-enterprises/sg-cyber-safe-programme/cybersecurity-certification-for-organisations/cyber-essentials/) | 75 | Singapore · certifiable | In Covenara's own words |
+| [Cyber Trust mark (Singapore)](https://www.csa.gov.sg/our-programmes/support-for-enterprises/sg-cyber-safe-programme/cybersecurity-certification-for-organisations/cyber-trust/) | 107 | Singapore · certifiable | In Covenara's own words |
 | [GLBA Safeguards Rule (FTC, 16 CFR Part 314)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314) | 30 | US | Plain summary |
 | [Sarbanes-Oxley Act (SOX) and IT general controls](https://www.govinfo.gov/app/details/PLAW-107publ204) | 37 | US | Plain summary |
 
@@ -104,45 +104,45 @@ a Singapore or India business, or a payments company.
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
-| [COBIT 2019 Governance and Management Objectives](https://www.isaca.org/resources/cobit) | 40 | Global | In Trustboard's own words |
-| [ISO 14001:2015 Environmental management systems](https://www.iso.org/standard/60857.html) | 32 | Global · certifiable | In Trustboard's own words |
-| [ISO 37001:2016 Anti-bribery management systems](https://www.iso.org/standard/65034.html) | 38 | Global · certifiable | In Trustboard's own words |
-| [ISO 37301:2021 Compliance management systems](https://www.iso.org/standard/75080.html) | 42 | Global · certifiable | In Trustboard's own words |
-| [ISO 45001:2018 Occupational health and safety management systems](https://www.iso.org/standard/63787.html) | 40 | Global · certifiable | In Trustboard's own words |
-| [ISO 50001:2018 Energy management systems](https://www.iso.org/standard/69426.html) | 30 | Global · certifiable | In Trustboard's own words |
-| [ISO/IEC 20000-1:2018 IT service management systems](https://www.iso.org/standard/70636.html) | 50 | Global · certifiable | In Trustboard's own words |
+| [COBIT 2019 Governance and Management Objectives](https://www.isaca.org/resources/cobit) | 40 | Global | In Covenara's own words |
+| [ISO 14001:2015 Environmental management systems](https://www.iso.org/standard/60857.html) | 32 | Global · certifiable | In Covenara's own words |
+| [ISO 37001:2016 Anti-bribery management systems](https://www.iso.org/standard/65034.html) | 38 | Global · certifiable | In Covenara's own words |
+| [ISO 37301:2021 Compliance management systems](https://www.iso.org/standard/75080.html) | 42 | Global · certifiable | In Covenara's own words |
+| [ISO 45001:2018 Occupational health and safety management systems](https://www.iso.org/standard/63787.html) | 40 | Global · certifiable | In Covenara's own words |
+| [ISO 50001:2018 Energy management systems](https://www.iso.org/standard/69426.html) | 30 | Global · certifiable | In Covenara's own words |
+| [ISO/IEC 20000-1:2018 IT service management systems](https://www.iso.org/standard/70636.html) | 50 | Global · certifiable | In Covenara's own words |
 
 ### Quality and maturity
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
-| [CMMI V3.0 Capability Maturity Model Integration](https://cmmiinstitute.com/cmmi) | 31 | Global · certifiable | In Trustboard's own words |
-| [ISO 9001:2015 Quality management systems](https://www.iso.org/standard/62085.html) | 52 | Global · certifiable | In Trustboard's own words |
+| [CMMI V3.0 Capability Maturity Model Integration](https://cmmiinstitute.com/cmmi) | 31 | Global · certifiable | In Covenara's own words |
+| [ISO 9001:2015 Quality management systems](https://www.iso.org/standard/62085.html) | 52 | Global · certifiable | In Covenara's own words |
 
 ### Continuity and resilience
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
-| [ISO 22301:2019 Business continuity management systems](https://www.iso.org/standard/75106.html) | 47 | Global · certifiable | In Trustboard's own words |
+| [ISO 22301:2019 Business continuity management systems](https://www.iso.org/standard/75106.html) | 47 | Global · certifiable | In Covenara's own words |
 
 ### AI
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
 | [EU Artificial Intelligence Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) | 54 | EU | Plain summary |
-| [ISO/IEC 42001:2023 Artificial intelligence management systems](https://www.iso.org/standard/42001) | 70 | Global · certifiable | In Trustboard's own words |
+| [ISO/IEC 42001:2023 Artificial intelligence management systems](https://www.iso.org/standard/42001) | 70 | Global · certifiable | In Covenara's own words |
 
 ### Accessibility
 
 | Framework | Rows | Region | Wording |
 | --------- | ---: | ------ | ------- |
-| [WCAG 2.2 Web Content Accessibility Guidelines](https://www.w3.org/TR/WCAG22/) | 86 | Global | In Trustboard's own words |
+| [WCAG 2.2 Web Content Accessibility Guidelines](https://www.w3.org/TR/WCAG22/) | 86 | Global | In Covenara's own words |
 
 You can switch frameworks off and on again without losing your work, and **add your own framework** (an internal policy,
 a customer's questionnaire) by pasting one requirement per line.
 
 Texts published by ISO, the AICPA, the PCI Security Standards Council, ISACA, the Motion Picture Association, CIS, the Cloud
-Security Alliance, W3C and national agencies are copyrighted, so Trustboard describes each clause, criterion and control by
+Security Alliance, W3C and national agencies are copyrighted, so Covenara describes each clause, criterion and control by
 its official number in its own words and links to the official source. US federal publications (NIST, the CFR) are public
 domain and are included as published, condensed where a row would otherwise run long. Laws are summarized in plain language
 with their legal references. Use the official documents for the exact wording.
@@ -152,13 +152,14 @@ assessment instead (TPN against the MPA best practices for media, PCI DSS for pa
 Turn on the ones your customers name, and add a framework of your own for any extra questionnaire.
 ## What it does
 
+- **Quick actions**: press Ctrl+K (⌘K on a Mac) to find any action by typing. Light, dark or automatic colours.
 - **Requirements with a status, an owner and a due date.** Mark each one *To do*, *In progress*, *Done* or *Not applicable*,
   add notes, and search or filter the list. With a requirement selected, press **1**–**4** to set its status.
 - **Evidence** on every requirement and control: what it is, a link to where it lives, when it was collected and when it expires.
-  Trustboard stores the link only; your files stay where they are.
+  Covenara stores the link only; your files stay where they are.
 - **Do it once, count it everywhere.** A control such as "Multi-factor sign-in" can cover requirements in several frameworks at once.
   28 starter controls come already mapped across the bundled frameworks, and you can edit them or add your own.
-- **Control reviews.** Give each control a review cycle (monthly, quarterly, every 6 months or yearly). Trustboard tells you when
+- **Control reviews.** Give each control a review cycle (monthly, quarterly, every 6 months or yearly). Covenara tells you when
   a review is due.
 - **Risk register with a 5×5 heat map.** Score each risk before and after controls, choose what to do about it
   (reduce, accept, transfer or avoid) and link the controls that reduce it. Drag a risk to another square, or select it
@@ -178,15 +179,15 @@ Turn on the ones your customers name, and add a framework of your own for any ex
 
 ## Privacy
 
-Everything you enter is saved only in your browser's local storage, on your device. Trustboard has no account, no server,
+Everything you enter is saved only in your browser's local storage, on your device. Covenara has no account, no server,
 no analytics and no trackers, and it makes no network requests apart from loading its own files.
 
 Clearing your browser data deletes your board, so download a backup now and then. If the board saved in your browser
-ever can't be read, Trustboard keeps a copy of it and offers it as a download, instead of saving over it.
+ever can't be read, Covenara keeps a copy of it and offers it as a download, instead of saving over it.
 
 ## Good to know
 
-Trustboard helps you organize compliance work. It is not legal advice, it does not certify anything and it does not
+Covenara helps you organize compliance work. It is not legal advice, it does not certify anything and it does not
 replace an auditor. It is not affiliated with or endorsed by any of the publishers, regulators or schemes whose frameworks it
 lists, such as NIST, the AICPA, ISO, the PCI Security Standards Council, ISACA, the Motion Picture Association and the Trusted
 Partner Network, the European Union, the Cyber Security Agency of Singapore, the WSH Council or the U.S. Department of Health and
@@ -195,6 +196,21 @@ was not final when this catalog was written.
 
 Spreadsheet cells that start with `=`, `+`, `-` or `@` are exported with a leading apostrophe, so a spreadsheet app
 never runs them as formulas.
+
+<!-- links -->
+## Guides
+
+- [SOC 2 or ISO 27001?](https://hanish-tolana.github.io/grc-compliance-tracker/guides/soc-2-vs-iso-27001.html)
+- [Compliance checklist for startups](https://hanish-tolana.github.io/grc-compliance-tracker/guides/compliance-checklist-for-startups.html)
+
+## More free apps
+
+- [Photonym](https://github.com/hanish-tolana/photo-metadata-remover): EXIF Remover & Image Resizer
+- [Cadentia](https://github.com/hanish-tolana/subscription-tracker): Subscription Tracker & Renewal Reminder
+- [Heliogram](https://github.com/hanish-tolana/qr-file-transfer): Offline QR File Transfer & QR Code Generator
+- [Drawgate](https://github.com/hanish-tolana/usb-port-blocker): USB Port Blocker & Data Leak Prevention
+- [Hushpoint](https://github.com/hanish-tolana/env-secret-scanner): .env Checker & Secret Scanner
+<!-- /links -->
 
 ## License
 

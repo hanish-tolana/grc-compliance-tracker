@@ -2,9 +2,9 @@
 // Storage is injectable so tests can use a plain object instead of localStorage.
 import { DATA_VERSION, emptyState, normalizeState } from './model.js';
 
-export const STORAGE_KEY = 'trustboard:v1';
+export const STORAGE_KEY = 'covenara:v1';
 /** Saved data that could not be read in full is copied here before anything is saved over it. */
-export const UNREADABLE_KEY = 'trustboard:v1:unreadable';
+export const UNREADABLE_KEY = 'covenara:v1:unreadable';
 
 /** Older data shapes are upgraded here, one version at a time (none yet). */
 const MIGRATIONS = {};

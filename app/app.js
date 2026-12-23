@@ -47,6 +47,7 @@ import {
 } from './model.js';
 import { controlRows, frameworkRows, postureRows, riskRows, slug, soaRows, toCsv } from './report.js';
 import { STORAGE_KEY, createStore } from './store.js';
+import { initSuite } from './suite.js';
 
 initFx();
 if (location.protocol === 'app:') document.documentElement.classList.add('is-desktop');
@@ -181,7 +182,7 @@ function debounce(fn, ms) {
 function pickStorage() {
   try {
     const s = window.localStorage;
-    const probe = '__trustboard_probe__';
+    const probe = '__covenara_probe__';
     s.setItem(probe, '1');
     s.removeItem(probe);
     return s;
@@ -319,8 +320,8 @@ function render() {
   $('#unreadable-banner').hidden = !state.unreadable;
   document.title =
     ui.view === 'overview' || !isStarted
-      ? 'Trustboard: one private board for every compliance framework'
-      : `${ui.view[0].toUpperCase()}${ui.view.slice(1)} · Trustboard`;
+      ? 'Covenara: one private board for every compliance framework'
+      : `${ui.view[0].toUpperCase()}${ui.view.slice(1)} · Covenara`;
   renderOwners();
 
   if (ui.view === 'overview') renderOverview();
@@ -862,7 +863,7 @@ function renderFwHero(f, s) {
     f.wording === 'official'
       ? 'Official text, public domain.'
       : f.wording === 'paraphrased'
-        ? `Described in Trustboard’s own words. The exact wording is in the official ${f.publisher} document.`
+        ? `Described in Covenara’s own words. The exact wording is in the official ${f.publisher} document.`
         : f.wording === 'summary'
           ? 'Plain-language summaries with legal references. Not legal advice.'
           : 'A framework you added.';
@@ -1777,7 +1778,7 @@ function scaleButtons(host, labels, withNone) {
   const buttons = [];
   if (withNone) buttons.push(el('button', { type: 'button', role: 'radio', dataset: { value: '0' }, 'aria-label': 'Not assessed', title: 'Not assessed', text: '–' }));
   for (let n = 1; n <= 5; n += 1) buttons.push(el('button', { type: 'button', role: 'radio', dataset: { value: String(n) }, 'aria-label': `${n}, ${labels[n]}`, title: labels[n], text: String(n) }));
-  buttons[0].setAttribute('aria-selected', 'true');
+  buttons[0].setAttribute('aria-checked', 'true');
   // initFx() already gave this control its sliding thumb: keep it, add the buttons after it.
   host.querySelectorAll(':scope > button').forEach((b) => b.remove());
   host.append(...buttons);
@@ -2010,7 +2011,7 @@ $('#posture-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = frameworkById(state, postureFw);
   if (!f) return postureSheet.close();
-  const status = $('#po-status [aria-selected="true"]')?.dataset.value || 'want';
+  const status = $('#po-status [aria-checked="true"]')?.dataset.value || 'want';
   const patch = {
     status,
     certified: $('#po-certified').value,
@@ -2107,25 +2108,25 @@ function renderReports() {
   for (const f of enabledFrameworks()) {
     buttons.push(
       repButton(`${f.short} requirements`, plural(f.requirements.length, 'row'), () =>
-        download(`trustboard-${slug(f.short)}-${t}.csv`, toCsv(frameworkRows(f, state, byReq)), 'text/csv;charset=utf-8'),
+        download(`covenara-${slug(f.short)}-${t}.csv`, toCsv(frameworkRows(f, state, byReq)), 'text/csv;charset=utf-8'),
       ),
     );
     if (f.id === 'iso27001') {
       buttons.push(
         repButton('ISO 27001 Statement of Applicability', 'Annex A controls, applicability and justification', () =>
-          download(`trustboard-statement-of-applicability-${t}.csv`, toCsv(soaRows(f, state, byReq)), 'text/csv;charset=utf-8'),
+          download(`covenara-statement-of-applicability-${t}.csv`, toCsv(soaRows(f, state, byReq)), 'text/csv;charset=utf-8'),
         ),
       );
     }
   }
   buttons.push(
     repButton('Where we stand', `${plural(enabledFrameworks().length, 'framework')}: have or working toward, dates, progress`, () =>
-      download(`trustboard-where-we-stand-${t}.csv`, toCsv(postureRows(state, allFrameworks(state), byReq)), 'text/csv;charset=utf-8'),
+      download(`covenara-where-we-stand-${t}.csv`, toCsv(postureRows(state, allFrameworks(state), byReq)), 'text/csv;charset=utf-8'),
     ),
     repButton('Control library', plural(state.controls.length, 'control'), () =>
-      download(`trustboard-controls-${t}.csv`, toCsv(controlRows(state, allFrameworks(state), t)), 'text/csv;charset=utf-8'),
+      download(`covenara-controls-${t}.csv`, toCsv(controlRows(state, allFrameworks(state), t)), 'text/csv;charset=utf-8'),
     ),
-    repButton('Risk register', plural(state.risks.length, 'risk'), () => download(`trustboard-risks-${t}.csv`, toCsv(riskRows(state)), 'text/csv;charset=utf-8')),
+    repButton('Risk register', plural(state.risks.length, 'risk'), () => download(`covenara-risks-${t}.csv`, toCsv(riskRows(state)), 'text/csv;charset=utf-8')),
   );
   $('#rep-buttons').replaceChildren(...buttons);
   if (document.activeElement !== $('#org-name')) $('#org-name').value = state.org.name;
@@ -2148,7 +2149,7 @@ $('#org-name').addEventListener('change', (e) => {
 });
 
 $('#export-btn').addEventListener('click', () => {
-  download(`trustboard-backup-${today()}.json`, exportState(state), 'application/json');
+  download(`covenara-backup-${today()}.json`, exportState(state), 'application/json');
   state.meta.lastBackup = Date.now();
   save();
   capsule.show('Backup downloaded. Keep it somewhere safe.', { tone: 'ok' });
@@ -2159,15 +2160,15 @@ $('#import-file').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   e.target.value = '';
   if (!file) return;
-  if (file.size > 10 * 1024 * 1024) return capsule.show('That file is too large to be a Trustboard backup.', { tone: 'danger' });
+  if (file.size > 10 * 1024 * 1024) return capsule.show('That file is too large to be a Covenara backup.', { tone: 'danger' });
   let raw;
   try {
     raw = JSON.parse(await file.text());
   } catch {
-    return capsule.show('That file could not be read. Choose a Trustboard backup (.json).', { tone: 'danger' });
+    return capsule.show('That file could not be read. Choose a Covenara backup (.json).', { tone: 'danger' });
   }
-  if (!raw || typeof raw !== 'object' || (raw.app !== 'trustboard' && !Array.isArray(raw.frameworks))) {
-    return capsule.show('That file is not a Trustboard backup.', { tone: 'danger' });
+  if (!raw || typeof raw !== 'object' || (raw.app !== 'covenara' && !Array.isArray(raw.frameworks))) {
+    return capsule.show('That file is not a Covenara backup.', { tone: 'danger' });
   }
   const { state: next, errors } = normalizeState(raw, BUILT_IN_IDS);
   commit(
@@ -2185,7 +2186,7 @@ $('#import-file').addEventListener('change', async (e) => {
 
 $('#unreadable-download').addEventListener('click', () => {
   const copy = store.unreadableCopy();
-  if (copy) download(`trustboard-unreadable-${today()}.json`, copy, 'application/json');
+  if (copy) download(`covenara-unreadable-${today()}.json`, copy, 'application/json');
   // The user has the copy now: stop keeping it, stop warning, and save normally again.
   store.discardUnreadable();
   delete state.unreadable;
@@ -2231,7 +2232,7 @@ function buildPrint() {
   for (const c of state.controls) ctl[c.status] += 1;
   const table = (head, rows) => el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { text: h })))), el('tbody', {}, ...rows));
   $('#print-report').replaceChildren(
-    el('header', {}, el('p', { class: 'p-eyebrow', text: state.org.name || 'Compliance summary' }), el('h1', { text: 'Compliance summary' }), el('p', { text: `Prepared ${fmtDate(t, { day: 'numeric', month: 'long', year: 'numeric' })} with Trustboard` })),
+    el('header', {}, el('p', { class: 'p-eyebrow', text: state.org.name || 'Compliance summary' }), el('h1', { text: 'Compliance summary' }), el('p', { text: `Prepared ${fmtDate(t, { day: 'numeric', month: 'long', year: 'numeric' })} with Covenara` })),
     el('h2', { text: 'Frameworks' }),
     table(['Framework', 'Progress', 'Done', 'In progress', 'To do', 'Not applicable', 'Covered by controls'], fwRows),
     el('h2', { text: 'Controls' }),
@@ -2245,7 +2246,7 @@ function buildPrint() {
           risks.map((r) => el('tr', {}, el('td', { text: r.title }), el('td', { text: `${RISK_LEVEL_LABEL[riskLevel(currentScore(r))]} (${currentScore(r)})` }), el('td', { text: r.owner }), el('td', { text: TREATMENT_LABEL[r.treatment] }), el('td', { text: r.controls.map((id) => byId.get(id)?.code || byId.get(id)?.name).filter(Boolean).join(', ') }))),
         )
       : el('p', { text: 'No open risks recorded.' }),
-    el('p', { class: 'p-foot', text: 'Trustboard helps organize compliance work. It is not legal advice and does not replace an audit.' }),
+    el('p', { class: 'p-foot', text: 'Covenara helps organize compliance work. It is not legal advice and does not replace an audit.' }),
   );
 }
 
@@ -2258,3 +2259,24 @@ if (location.hash && !started()) history.replaceState(null, '', location.pathnam
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+
+/* ------------------------------------------------------------------ quick actions */
+
+initSuite({
+  id: 'covenara',
+  commands: () => {
+    if (!started()) return [{ label: 'Try it with sample data', hint: 'A made-up company', words: 'demo example', run: () => $('#ob-demo').click() }];
+    const go = (hash) => () => (location.hash = hash);
+    return [
+      { label: 'Add a control', hint: 'Something you do to stay compliant', words: 'new create', run: () => openControl(null) },
+      { label: 'Add a risk', hint: 'With likelihood and impact', words: 'new create register', run: () => openRisk(null) },
+      { label: 'Turn frameworks on or off', hint: 'More than 40 built in', words: 'add manage standard law', run: openManage },
+      { label: 'Download a backup', hint: 'Everything in one file', words: 'export save', run: () => $('#export-btn').click() },
+      { label: 'Print a summary', hint: 'Or save it as a PDF', words: 'report audit', run: () => $('#print-btn').click() },
+      ...VIEWS.map((v) => ({ group: 'Go to', label: v[0].toUpperCase() + v.slice(1), words: 'open page view', run: go(`#${v}`) })),
+      ...enabledFrameworks().map((f) => ({ group: 'Frameworks', label: f.short, hint: f.name, run: go(`#frameworks/${encodeURIComponent(f.id)}`) })),
+      ...state.controls.map((c) => ({ group: 'Controls', label: c.name, hint: c.code, words: c.owner, run: () => openControl(c.id) })),
+      ...state.risks.map((r) => ({ group: 'Risks', label: r.title, hint: r.category, words: r.owner, run: () => openRisk(r.id) })),
+    ];
+  },
+});

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <!-- search -->
+    <title>SOC 2 vs ISO 27001: Differences, Overlap, Which to Do First</title>
+    <meta name="description" content="What SOC 2 and ISO 27001 each prove, who asks for them, how long they take, how much they overlap, and how to do the shared work only once." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://hanish-tolana.github.io/grc-compliance-tracker/guides/soc-2-vs-iso-27001.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Covenara" />
+    <meta property="og:title" content="SOC 2 vs ISO 27001: Differences, Overlap, Which to Do First" />
+    <meta property="og:description" content="What SOC 2 and ISO 27001 each prove, who asks for them, how long they take, how much they overlap, and how to do the shared work only once." />
+    <meta property="og:url" content="https://hanish-tolana.github.io/grc-compliance-tracker/guides/soc-2-vs-iso-27001.html" />
+    <meta property="og:image" content="https://hanish-tolana.github.io/grc-compliance-tracker/media/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Covenara: GRC Compliance Tracker" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"SOC 2 vs ISO 27001: Differences, Overlap, Which to Do First","description":"What SOC 2 and ISO 27001 each prove, who asks for them, how long they take, how much they overlap, and how to do the shared work only once.","url":"https://hanish-tolana.github.io/grc-compliance-tracker/guides/soc-2-vs-iso-27001.html","mainEntityOfPage":"https://hanish-tolana.github.io/grc-compliance-tracker/guides/soc-2-vs-iso-27001.html","image":"https://hanish-tolana.github.io/grc-compliance-tracker/media/share.jpg","dateModified":"2026-12-24","author":{"@type":"Person","name":"hanish-tolana","url":"https://github.com/hanish-tolana"},"about":{"@id":"https://hanish-tolana.github.io/grc-compliance-tracker/#app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Covenara","item":"https://hanish-tolana.github.io/grc-compliance-tracker/"},{"@type":"ListItem","position":2,"name":"SOC 2 or ISO 27001?","item":"https://hanish-tolana.github.io/grc-compliance-tracker/guides/soc-2-vs-iso-27001.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is SOC 2 a certification?","acceptedAnswer":{"@type":"Answer","text":"No. It is an attestation report. People say “SOC 2 certified”, but auditors do not issue a certificate."}},{"@type":"Question","name":"Can a tool make us compliant?","acceptedAnswer":{"@type":"Answer","text":"No. A tool keeps the work organised. An independent auditor decides, and this page is general information, not legal or audit advice."}}]}]}</script>
+    <!-- /search -->
+    <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../glass.css" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../suite.css" />
+    <script src="../theme.js"></script>
+    <script type="module" src="../guide.js"></script>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"><div class="aurora-layer"><i></i><i></i><i></i></div></div>
+    <nav class="navbar liquid" aria-label="Main">
+      <a class="brand" href="../"><img src="../icons/icon-192.png" alt="" width="32" height="32" />Covenara</a>
+      <div class="nav-actions"><a class="btn primary sm" href="../#frameworks">Open Covenara</a></div>
+    </nav>
+    <main class="guide wrap">
+      <article>
+        <p class="crumbs"><a href="../">Covenara</a> <span aria-hidden="true">/</span> Guides</p>
+        <h1>SOC 2 vs ISO 27001: Differences, Overlap, Which to Do First</h1>
+        <p class="guide-intro">SOC 2 is a report by an accountant about how well your controls work, asked for mostly by customers in North America. ISO 27001 is a certificate that you run a security management system, recognised worldwide. Much of the everyday work is the same, so plan both from one list of controls.</p>
+        <p><a class="btn primary lg" href="../#frameworks">Track both in Covenara</a></p>
+        <h2>The differences that matter</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Comparison"><table><thead><tr><th></th><th>SOC 2</th><th>ISO 27001</th></tr></thead><tbody>
+<tr><th>Result</th><td>An attestation report with the auditor's opinion</td><td>A certificate</td></tr>
+<tr><th>Issued by</th><td>A licensed CPA firm</td><td>An accredited certification body</td></tr>
+<tr><th>Based on</th><td>The AICPA Trust Services Criteria. Security is always included; availability, confidentiality, processing integrity and privacy are optional</td><td>Clauses 4 to 10 of the standard, plus the controls you select from Annex A (93 in the 2022 edition)</td></tr>
+<tr><th>Covers</th><td>Type 1: one day. Type 2: a period, often 3 to 12 months</td><td>Three years, with yearly surveillance audits</td></tr>
+<tr><th>Who sees it</th><td>Customers, usually under an NDA</td><td>Anyone: the certificate is public</td></tr></tbody></table></div>
+<h2>Which one first?</h2>
+<ul><li><b>Your buyers are mostly in the US:</b> start with SOC 2. A Type 1 report can be a first step while the Type 2 period runs.</li><li><b>Your buyers are in Europe, Asia or the public sector:</b> start with ISO 27001.</li><li><b>Both ask:</b> build the ISO management system and collect evidence for the SOC 2 period at the same time.</li></ul>
+<p>The best answer is the simplest: ask your three most important customers what they accept.</p>
+<h2>The work they share</h2>
+<p>Access reviews, joiners and leavers, change management, supplier checks, backups, incident response, security training, risk assessment, logging. In <a href="../">Covenara</a> you write such a control once and link it to both; when its evidence is up to date, both frameworks move forward.</p>
+<h2>What only one of them asks for</h2>
+<p>ISO 27001 wants a defined scope, a Statement of Applicability, internal audits and management reviews. SOC 2 wants a system description and evidence that controls worked during the whole period, so a missed quarterly review cannot be repaired afterwards.</p>
+        <h2>Questions</h2>
+        <h3>Is SOC 2 a certification?</h3>
+        <p>No. It is an attestation report. People say “SOC 2 certified”, but auditors do not issue a certificate.</p>
+        <h3>Can a tool make us compliant?</h3>
+        <p>No. A tool keeps the work organised. An independent auditor decides, and this page is general information, not legal or audit advice.</p>
+      </article>
+      <aside class="guide-more" aria-label="More guides">
+        <h2>More guides</h2>
+        <div class="guide-cards">
+          <a class="glass guide-card" href="compliance-checklist-for-startups.html"><h3>Compliance checklist for startups</h3><p>Where a small company should begin with SOC 2, ISO 27001 or GDPR: twelve controls that count almost everywhere, what evidence to keep, and what can wait.</p></a>
+          <a class="glass guide-card" href="../"><h3>Covenara</h3><p>GRC Compliance Tracker. Free and open source.</p></a>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

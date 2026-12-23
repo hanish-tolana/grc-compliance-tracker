@@ -1,5 +1,5 @@
 // A starter library of common controls, each mapped to the requirements it helps meet in every bundled
-// framework ("do it once, count it everywhere"). The mappings are Trustboard's own suggestions, a starting
+// framework ("do it once, count it everywhere"). The mappings are Covenara's own suggestions, a starting
 // point to review, not an official crosswalk.
 
 export const STARTER_CONTROLS = [
