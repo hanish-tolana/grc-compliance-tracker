@@ -46,7 +46,7 @@ import {
   toggleMapping,
 } from './model.js';
 import { controlRows, frameworkRows, postureRows, riskRows, slug, soaRows, toCsv } from './report.js';
-import { STORAGE_KEY, createStore } from './store.js';
+import { OLD_STORAGE_KEY, STORAGE_KEY, createStore } from './store.js';
 import { initSuite } from './suite.js';
 
 initFx();
@@ -180,13 +180,21 @@ function debounce(fn, ms) {
 /* ------------------------------------------------------------------ storage */
 
 function pickStorage() {
+  let s = null;
   try {
-    const s = window.localStorage;
+    s = window.localStorage;
     const probe = '__covenara_probe__';
     s.setItem(probe, '1');
     s.removeItem(probe);
     return s;
   } catch {
+    // Full (the space is shared with other apps on this address) or blocked. A saved board is still shown;
+    // saving then reports the error instead of the board looking empty.
+    try {
+      if (s && (s.getItem(STORAGE_KEY) !== null || s.getItem(OLD_STORAGE_KEY) !== null)) return s;
+    } catch {
+      /* blocked: fall back to memory */
+    }
     $('#storage-warning').hidden = false;
     const mem = new Map();
     return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
@@ -194,7 +202,17 @@ function pickStorage() {
 }
 
 const store = createStore(pickStorage(), BUILT_IN_IDS);
-let state = store.read();
+/** The saved board. While a copy of unreadable data is kept, the message that offers it stays. */
+function readBoard() {
+  const board = store.read();
+  if (store.unreadableCopy() !== null) board.unreadable = true;
+  return board;
+}
+
+let state = readBoard();
+// A board from when the app was called Trustboard.
+const broughtOver = store.bringOver(state);
+if (broughtOver) state = broughtOver.state;
 let saveWarned = false;
 
 function save() {
@@ -257,7 +275,7 @@ function commit(mutate, { log, undo, toast, tone = 'ok' } = {}) {
 // Another window changed the board: show its version instead of overwriting it later.
 addEventListener('storage', (e) => {
   if (e.key !== STORAGE_KEY) return;
-  state = store.read();
+  state = readBoard();
   render();
   refreshOpenSheets();
 });
@@ -2255,6 +2273,10 @@ function buildPrint() {
 readHash();
 render();
 if (location.hash && !started()) history.replaceState(null, '', location.pathname + location.search);
+if (broughtOver?.moved) {
+  if (!broughtOver.saved) capsule.show('Your Trustboard board is shown, but there was no room to save it. Free some browser storage and reload.', { tone: 'warn', duration: 9000 });
+  else capsule.show(broughtOver.joined ? 'Your Trustboard board was joined with this one' : 'Your board was brought over from Trustboard', { tone: 'ok', duration: 7000 });
+}
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

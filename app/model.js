@@ -708,3 +708,112 @@ export function exportState(state, now = new Date()) {
   const { meta, ...rest } = state;
   return JSON.stringify({ app: 'covenara', exportedAt: now.toISOString(), ...rest, version: DATA_VERSION }, null, 2);
 }
+
+/** True when nothing has been entered on this board. */
+export function isBlankState(s) {
+  return !s.org.name && !s.frameworks.length && !s.custom.length && !s.controls.length && !s.risks.length && !Object.keys(s.reqs).length && !Object.keys(s.posture || {}).length;
+}
+
+/** The first record, with its empty fields filled in from the second and the evidence of both. */
+function fillFrom(a, b) {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) if (out[k] === '' || out[k] === 0) out[k] = v;
+  if (a.evidence) {
+    const same = (x, y) => x.id === y.id || (x.name === y.name && x.link === y.link);
+    out.evidence = [...a.evidence, ...b.evidence.filter((e) => !a.evidence.some((x) => same(x, e)))];
+  }
+  return out;
+}
+
+const newerFirst = (a, b) => (b.updatedAt > a.updatedAt ? [b, a] : [a, b]);
+
+function mergeAssessment(mine, theirs) {
+  const [a, b] = newerFirst(mine, theirs);
+  const out = fillFrom(a, b);
+  if (a.notes && b.notes) out.notes = a.notes.includes(b.notes) ? a.notes : b.notes.includes(a.notes) ? b.notes : `${a.notes}\n\n${b.notes}`;
+  return out;
+}
+
+/** The same control on two boards. One that was never changed since it was added does not count against one that was. */
+function mergeControl(mine, theirs) {
+  const touched = (c) => c.updatedAt > c.createdAt;
+  const [a, b] = touched(mine) === touched(theirs) ? newerFirst(mine, theirs) : touched(mine) ? [mine, theirs] : [theirs, mine];
+  const maps = touched(b) || !touched(a) ? [...new Set([...a.maps, ...b.maps])] : a.maps;
+  return { ...fillFrom(a, b), id: mine.id, maps };
+}
+
+/**
+ * Joins two boards into one, for someone who has used both. Nothing entered on either is dropped: where both say
+ * something about the same requirement, the newer status counts, and notes and evidence are kept from both.
+ * Sample data never mixes with a real board: the real one wins.
+ * Returns { state, errors }, where errors lists what did not fit within the app's limits.
+ */
+export function mergeStates(mine, theirs, builtInIds = []) {
+  if (theirs.meta?.demo && !isBlankState(mine)) return { state: mine, errors: [] };
+  const base = mine.meta?.demo ? emptyState() : mine;
+
+  const reqs = { ...base.reqs };
+  for (const [key, a] of Object.entries(theirs.reqs)) reqs[key] = reqs[key] ? mergeAssessment(reqs[key], a) : a;
+
+  // Starter controls get a new id on every board, so the same one is also recognized by its text.
+  const controls = [...base.controls];
+  const ids = new Map(); // their id → the id on the joined board
+  const taken = new Set();
+  const text = (c) => JSON.stringify([c.code, c.name, c.description]);
+  const myTexts = base.controls.map(text);
+  const theirIds = new Set(theirs.controls.map((c) => c.id));
+  for (const c of theirs.controls) {
+    const own = text(c);
+    let i = controls.findIndex((m) => m.id === c.id);
+    if (i < 0) i = base.controls.findIndex((m, n) => myTexts[n] === own && !taken.has(m.id) && !theirIds.has(m.id));
+    if (i < 0) {
+      controls.push(c);
+      ids.set(c.id, c.id);
+    } else {
+      controls[i] = mergeControl(controls[i], c);
+      ids.set(c.id, controls[i].id);
+      taken.add(controls[i].id);
+    }
+  }
+
+  const risks = [...base.risks];
+  for (const raw of theirs.risks) {
+    const r = { ...raw, controls: raw.controls.map((id) => ids.get(id) ?? id) };
+    const i = risks.findIndex((m) => m.id === r.id);
+    if (i < 0) risks.push(r);
+    else risks[i] = { ...fillFrom(...newerFirst(risks[i], r)), controls: [...new Set([...risks[i].controls, ...r.controls])] };
+  }
+
+  const posture = { ...theirs.posture };
+  for (const [id, p] of Object.entries(base.posture || {})) posture[id] = posture[id] ? fillFrom(p, posture[id]) : p;
+
+  const lines = new Set();
+  const joined = {
+    version: DATA_VERSION,
+    org: { name: base.org.name || theirs.org.name },
+    frameworks: [...new Set([...base.frameworks, ...theirs.frameworks])],
+    custom: [...base.custom, ...theirs.custom.filter((f) => !base.custom.some((m) => m.id === f.id))],
+    posture,
+    reqs,
+    controls,
+    risks,
+    log: [...base.log, ...theirs.log].filter((e) => !lines.has(`${e.at} ${e.text}`) && lines.add(`${e.at} ${e.text}`)),
+    meta: { ...theirs.meta, ...base.meta },
+  };
+  const { state, errors } = normalizeState(joined, builtInIds);
+  // Cleaning cuts a list or a text that is too long. Say so, so the original can be kept.
+  const cut = (what, before, after) => before > after && errors.push(`too many or too long: ${what}`);
+  cut('frameworks of your own', joined.custom.length, state.custom.length);
+  cut('controls', controls.length, state.controls.length);
+  cut('risks', risks.length, state.risks.length);
+  for (const c of [...controls, ...risks]) {
+    const kept = state.controls.find((x) => x.id === c.id) || state.risks.find((x) => x.id === c.id);
+    if (kept?.evidence) cut('evidence', c.evidence.length, kept.evidence.length);
+    if (kept?.maps) cut('requirements of a control', c.maps.length, kept.maps.length);
+  }
+  for (const [key, a] of Object.entries(reqs)) {
+    cut('evidence', a.evidence.length, state.reqs[key]?.evidence.length ?? 0);
+    cut('notes', a.notes.length, state.reqs[key]?.notes.length ?? 0);
+  }
+  return { state, errors };
+}

@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the app so it opens without internet.
 // Written by scripts/offline.mjs from the files the pages load. Run it after changing the app.
-const VERSION = 'covenara-v2.0.0-ed213c18';
+const VERSION = 'covenara-v2.0.1-f748baba';
 const SHELL = [
   './',
   'app.js',

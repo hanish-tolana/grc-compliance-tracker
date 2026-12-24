@@ -182,6 +182,9 @@ Turn on the ones your customers name, and add a framework of your own for any ex
 Everything you enter is saved only in your browser's local storage, on your device. Covenara has no account, no server,
 no analytics and no trackers, and it makes no network requests apart from loading its own files.
 
+If you used this app when it was called Trustboard, your board moves over by itself the first time you open Covenara in the
+same browser, or on the same computer with the desktop app.
+
 Clearing your browser data deletes your board, so download a backup now and then. If the board saved in your browser
 ever can't be read, Covenara keeps a copy of it and offers it as a download, instead of saving over it.
 
